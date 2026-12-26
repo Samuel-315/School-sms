@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Fee statement{% endblock %}
+{% block body %}
+<div class="phead noprint"><h1>{{ icon('wallet') }} Fee statement</h1><div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('statement', sid=st.id, pdf=1) }}">{{ icon('download') }} PDF</a><button class="btn btn-p btn-sm" data-print>{{ icon('printer') }} Print</button></div></div>
+<div class="receipt card"><div class="rh"><h2>{{ S.school_name }}</h2><p class="muted">{{ S.address }}</p><h3>FEE STATEMENT · {{ S.academic_year }}, {{ S.term }}</h3></div>
+<div class="rg"><div><small>Pupil</small><b>{{ st.full_name }}</b></div><div><small>Class / Admission no.</small><b>{{ st.cls }} · {{ st.admission_no }}</b></div></div>
+<h3 class="sech">Fee items</h3><table class="tbl compact"><tbody>{% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.term }}</td><td class="ra">{{ i.amount|money }}</td></tr>{% endfor %}
+{% if st.arrears %}<tr><td>Arrears brought forward</td><td></td><td class="ra">{{ st.arrears|money }}</td></tr>{% endif %}</tbody></table>
+<h3 class="sech">Payments</h3><table class="tbl compact"><tbody>{% for p in paid %}<tr><td>{{ p.date|d }}</td><td>{{ p.receipt_no }}</td><td>{{ p.fee or 'Fees' }} · {{ p.method }}</td><td class="ra">{{ p.amount|money }}</td><td class="ra noprint"><a class="ib" href="{{ url_for('receipt', pid=p.id) }}">{{ icon('printer') }}</a></td></tr>
+{% else %}<tr><td class="muted">No payments yet.</td></tr>{% endfor %}</tbody></table>
+<div class="rtot"><small>Balance owing</small><b class="{{ 'rd' if bal > 0 else 'gr' }}">{{ S.currency }} {{ bal|money }}</b></div>
+<p class="muted">Fees are paid at the head teacher's office. A receipt is given for every payment.</p></div>
+{% endblock %}

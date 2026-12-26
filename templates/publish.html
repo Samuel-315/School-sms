@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Publish results{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('send') }} Publish results to parents</h1></div>
+<p class="muted">Parents and students see an exam's results only after you press <b>Publish</b>. Check the marks first (Results / Marks). Press <b>Hide</b> to take results away again. Each parent sees only their own child's results and report card.</p>
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Exam</th><th>Class</th><th>Term</th><th>Marks entered</th><th>Status</th><th class="ra">Action</th></tr></thead><tbody>
+{% for e in rows %}<tr><td><b>{{ e.name }}</b></td><td>{{ e.cls }}</td><td>{{ e.academic_year }} · {{ e.term }}</td><td>{{ e.scored }} of {{ e.pupils }} pupils{% if e.scored < e.pupils %} <span class="badge a">Incomplete</span>{% endif %}</td>
+<td><span class="badge {{ badge_class(e.status) }}">{{ 'Visible to parents' if e.status == 'Published' else 'Hidden' }}</span></td>
+<td class="ra"><form method="post" class="inl">{{ csrf_input() }}<input type="hidden" name="id" value="{{ e.id }}">
+{% if e.status == 'Published' %}<button class="btn btn-o btn-sm" name="act" value="hide" data-confirm="Hide these results from parents?">Hide</button>
+{% else %}<label class="check"><input type="checkbox" name="sms" value="1"{{ ' checked' if S.alert_results == '1' }}> Text parents</label><button class="btn btn-p btn-sm" name="act" value="publish"{% if not e.scored %} disabled title="Enter marks first"{% endif %}>Publish</button>{% endif %}</form></td></tr>
+{% else %}<tr><td colspan="6"><div class="empty">No exams yet. Create one under Exams.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

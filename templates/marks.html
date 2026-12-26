@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}<a href="{{ url_for('results') }}">Results</a> / {{ e.name }}{% endblock %}
+{% block body %}
+<div class="phead"><div><h1>{{ icon('edit') }} {{ e.name }}</h1><p class="muted">{{ e.term }} {{ e.academic_year }} · class score out of {{ e.class_max }}, exam score out of {{ e.exam_max }}</p></div>
+  <div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('exam_results', eid=e.id) }}">{{ icon('list') }} Results</a></div></div>
+{% if not subjects %}<div class="card empty">This class has no subjects yet. Add them under Subjects.</div>{% else %}
+<div class="tabbar">{% for s in subjects %}<a class="tb{{ ' on' if sub and s.id == sub.id }}" href="{{ url_for('exam_marks', eid=e.id, subject_id=s.id) }}">{{ s.name }}</a>{% endfor %}</div>
+{% if not writable %}<div class="flash">{{ icon('info') }}<span>{{ 'Results are published, so marks are locked.' if e.status == 'Published' else 'Only the subject teacher (or an administrator) can enter these marks.' }}</span></div>{% endif %}
+<form method="post">{{ csrf_input() }}<input type="hidden" name="subject_id" value="{{ sub.id }}">
+<div class="card flush"><div class="twrap"><table class="tbl marks"><thead><tr><th>#</th><th>Student</th><th>Class score /{{ e.class_max }}</th><th>Exam score /{{ e.exam_max }}</th><th>Total</th></tr></thead><tbody>
+{% for s in students %}{% set g = got.get(s.id) %}<tr><td class="muted">{{ loop.index }}</td><td><b>{{ s.full_name }}</b></td>
+<td><input type="number" step="0.5" min="0" max="{{ e.class_max }}" name="c{{ s.id }}" value="{{ '%g'|format(g.class_score) if g and g.class_score is not none }}" data-sum="{{ s.id }}"{{ '' if writable else ' disabled' }}></td>
+<td><input type="number" step="0.5" min="0" max="{{ e.exam_max }}" name="e{{ s.id }}" value="{{ '%g'|format(g.exam_score) if g and g.exam_score is not none }}" data-sum="{{ s.id }}"{{ '' if writable else ' disabled' }}></td>
+<td><b data-total="{{ s.id }}">{{ '%g'|format((g.class_score or 0) + (g.exam_score or 0)) if g }}</b></td></tr>
+{% else %}<tr><td colspan="5"><div class="empty">No active students in this class.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% if writable and students %}<div class="stick"><button class="btn btn-p">{{ icon('check') }} Save marks</button></div>{% endif %}</form>{% endif %}
+{% endblock %}

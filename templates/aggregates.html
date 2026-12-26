@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Aggregates{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('award') }} BECE / WASSCE aggregates</h1>
+  <div class="pact">{% if e %}<a class="btn btn-o btn-sm" href="{{ url_for('aggregates', exam_id=e.id, mode=mode, pdf=1) }}">{{ icon('download') }} PDF</a>{% endif %}<button class="btn btn-o btn-sm" type="button" data-print>{{ icon('printer') }} Print</button></div></div>
+<p class="muted">{% if mode == 'bece' %}BECE style: best {{ nc }} core subjects plus best {{ ne }} others. Grades 1 (best) to 9. Lowest total is best (6 is perfect).{% else %}WASSCE style: best {{ nc }} core subjects plus best {{ ne }} electives. Grades A1 to F9. Lowest total is best (6 is perfect).{% endif %}
+Marks come from the chosen exam. Please check the rules against the current exam body guidance, the grade bands can be changed in Settings.</p>
+<form class="filters card" method="get">
+  <label class="fld"><span>Exam</span><select name="exam_id" data-autosubmit>{% for x in exams %}<option value="{{ x.id }}"{{ ' selected' if e and x.id == e.id }}>{{ x.name }} · {{ x.cls }}</option>{% endfor %}</select></label>
+  <label class="fld"><span>Style</span><select name="mode" data-autosubmit><option value="bece"{{ ' selected' if mode == 'bece' }}>BECE (JHS)</option><option value="wassce"{{ ' selected' if mode == 'wassce' }}>WASSCE (SHS)</option></select></label>
+</form>
+{% if not rows %}<div class="card empty">No marks to work with yet.</div>{% else %}
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Pos.</th><th>Pupil</th><th>Core subjects</th><th>Best other subjects</th><th>Aggregate</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.pos or '' }}</td><td>{{ r.name }}</td>
+<td>{% for x in r.core %}{{ x[1] }} <b>{{ x[2] }}</b>{{ ', ' if not loop.last }}{% endfor %}</td>
+<td>{% for x in r.elec %}{{ x[1] }} <b>{{ x[2] }}</b>{{ ', ' if not loop.last }}{% endfor %}</td>
+<td>{% if r.agg is not none %}<b>{{ r.agg }}</b>{% else %}<span class="muted">Not enough subjects</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Insights{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('chart') }} Class insights</h1></div>
+<p class="muted">These are worked out from your own marks and attendance with simple rules (below pass mark, falling averages, low attendance). It is not an AI service and it does not replace a teacher's judgement.</p>
+<form class="filters card" method="get">
+  <label class="fld"><span>Class</span><select name="class_id" data-autosubmit>{% for c in classes %}<option value="{{ c.id }}"{{ ' selected' if c.id == cid }}>{{ c.label }}</option>{% endfor %}</select></label>
+  {% if data %}<label class="fld"><span>Exam</span><select name="exam_id" data-autosubmit>{% for e in data.exams %}<option value="{{ e.id }}"{{ ' selected' if e.id == data.exam.id }}>{{ e.name }}</option>{% endfor %}</select></label>{% endif %}
+</form>
+{% if not data %}<div class="card empty">No marks are entered for this class yet. Enter marks for an exam and the insights will appear here.</div>{% else %}
+<div class="kpis"><div class="kpi"><small>Class average</small><b>{{ data.avg }}%</b></div><div class="kpi"><small>Pupils passing every subject</small><b>{{ data.pass_rate }}%</b></div>
+<div class="kpi"><small>Need support</small><b>{{ data.people|selectattr('level','equalto','High')|list|length }}</b></div></div>
+<div class="card"><h2>What stands out</h2><ul class="tips">{% for t in data.tips %}<li>{{ t }}</li>{% else %}<li>Nothing unusual found.</li>{% endfor %}</ul></div>
+<div class="card flush"><div class="tbar"><b>Subjects, weakest first</b></div><div class="twrap"><table class="tbl compact"><thead><tr><th>Subject</th><th>Class average</th></tr></thead><tbody>
+{% for s, a in data.subs %}<tr><td>{{ s }}</td><td>{{ a }}%</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card flush"><div class="tbar"><b>Pupils, most in need first</b></div><div class="twrap"><table class="tbl"><thead><tr><th>Pupil</th><th>Pos.</th><th>Average</th><th>Change</th><th>Attendance</th><th>Weakest</th><th>Level</th><th>Why</th></tr></thead><tbody>
+{% for p in data.people %}<tr><td><a href="{{ url_for('student_profile', sid=p.id) }}">{{ p.name }}</a></td><td>{{ p.position }}</td><td>{{ p.avg }}%</td>
+<td>{% if p.delta is none %}-{% else %}{{ '+' if p.delta > 0 }}{{ p.delta }}{% endif %}</td><td>{{ (p.att ~ '%') if p.att is not none else '-' }}</td><td>{{ p.weakest }}</td>
+<td><span class="badge {{ {'High':'r','Medium':'o','Low':'g'}[p.level] }}">{{ p.level }}</span></td><td>{{ p.why|join('; ') }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

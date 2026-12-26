@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}{{ 'Results / Marks' if mode == 'results' else 'Hall tickets' }}{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('edit' if mode == 'results' else 'ticket') }} {{ 'Results and Marks' if mode == 'results' else 'Hall Tickets' }}</h1><div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key='exams') }}">{{ icon('award') }} Manage exams</a></div></div>
+<p class="muted">{{ 'Choose an exam to enter marks, see results and print report cards.' if mode == 'results' else 'Choose an exam to print hall tickets for the whole class. Set the exam timetable first so it shows on each ticket.' }}</p>
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Exam</th><th>Class</th><th>Term</th><th>Dates</th><th>Status</th><th class="ra">{{ 'Open' if mode == 'results' else 'Print' }}</th></tr></thead><tbody>
+{% for e in exams %}<tr><td><b>{{ e.name }}</b></td><td>{{ e.cls }}</td><td>{{ e.term }} {{ e.academic_year }}</td><td>{{ e.start_date|d }}{% if e.end_date %} to {{ e.end_date|d }}{% endif %}</td><td><span class="badge {{ badge_class(e.status) }}">{{ e.status }}</span></td>
+<td class="ra"><div class="acts">{% if mode == 'results' %}
+  <a class="btn btn-o btn-sm" href="{{ url_for('exam_marks', eid=e.id) }}">Enter marks</a><a class="btn btn-o btn-sm" href="{{ url_for('exam_results', eid=e.id) }}">Results</a>
+{% else %}<a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key='exam_schedule', exam_id=e.id) }}">Timetable</a><a class="btn btn-p btn-sm" href="{{ url_for('hall_pdf', eid=e.id) }}" target="_blank">{{ icon('printer') }} Hall tickets</a>{% endif %}</div></td></tr>
+{% else %}<tr><td colspan="6"><div class="empty">No exams yet. Create one under Exams.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% from "_icons.html" import icon %}
+{% macro field(f) %}
+<label class="fld{{ ' wide' if f.wide or f.kind == 'textarea' }}"><span>{{ f.label }}{% if f.req %} <i class="rq">*</i>{% endif %}</span>
+{% if f.kind == 'textarea' %}<textarea name="{{ f.name }}" rows="3">{{ f.value }}</textarea>
+{% elif f.kind in ('select',) %}<select name="{{ f.name }}"><option value="">{{ '— Select —' if f.req or True else '' }}</option>{% for o in f.opts %}<option value="{{ o }}"{{ ' selected' if f.value|string == o|string }}>{{ o }}</option>{% endfor %}</select>
+{% elif f.kind == 'ref' %}<select name="{{ f.name }}"{{ ' data-search' if f.opts|length > 8 }}><option value="">{{ '— Select —' if f.opts else 'No ' ~ ((f.empty.noun ~ ('es' if f.empty.noun.endswith('s') else 's')) if f.empty else 'options') ~ ' yet' }}</option>{% for v, l in f.opts %}<option value="{{ v }}"{{ ' selected' if f.value|string == v|string }}>{{ l }}</option>{% endfor %}</select>
+{% if f.empty %}{% set pl = f.empty.noun ~ ('es' if f.empty.noun.endswith('s') else 's') %}<small class="hintbad">{% if f.empty.teacher %}You can only choose classes you teach. Ask the admin to make you the class teacher, or to give you a subject in that class.{% elif f.empty.url %}There are no {{ pl }} yet. <a href="{{ f.empty.url }}">Add a {{ f.empty.noun }} first</a>, then come back.{% else %}There are no {{ pl }} yet. Ask the admin to add one first.{% endif %}</small>{% endif %}
+{% elif f.kind == 'bool' %}<span class="check"><input type="checkbox" name="{{ f.name }}" value="1"{{ ' checked' if f.value in (1, '1', 'on', True) }}> Yes</span>
+{% elif f.kind == 'file' %}<input type="file" name="{{ f.name }}" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf">{% if f.value %}<small class="muted">Current: <a href="{{ url_for('upload', name=f.value) }}" target="_blank" rel="noopener">view file</a>. Choose a new one to replace it.</small>{% endif %}
+{% elif f.kind == 'password' %}<input type="password" name="{{ f.name }}" autocomplete="new-password" minlength="6">
+{% elif f.kind == 'money' %}<input type="number" name="{{ f.name }}" step="0.01" min="0" value="{{ f.value }}">
+{% elif f.kind == 'int' %}<input type="number" name="{{ f.name }}" step="1" value="{{ f.value }}">
+{% elif f.kind in ('date', 'time', 'tel', 'email') %}<input type="{{ f.kind }}" name="{{ f.name }}" value="{{ f.value }}">
+{% else %}<input name="{{ f.name }}" value="{{ f.value }}"{{ ' required' if f.req }}>{% endif %}
+{% if f.help %}<small class="muted">{{ f.help }}</small>{% endif %}</label>
+{% endmacro %}
+<form class="mform" method="post" action="{{ action }}" enctype="multipart/form-data" data-modal-form>
+  {{ csrf_input() }}<input type="hidden" name="next" value="{{ next }}">
+  <div class="mh"><h2>{{ icon(m.icon) }} {{ 'Edit' if row else 'Add' }} {{ m.singular }}</h2><button type="button" class="ibtn" data-close aria-label="Close">{{ icon('x') }}</button></div>
+  <div class="mb">
+  {% if errors %}<div class="flash bad">{{ icon('alert') }}<ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  {% for title, fs in sections %}{% if sections|length > 1 %}<h3 class="sech">{{ title }}</h3>{% endif %}
+  <div class="grid2">{% for f in fs %}{{ field(f) }}{% endfor %}</div>{% endfor %}
+  </div>
+  <div class="mf"><button class="btn btn-p">Save</button><button type="button" class="btn btn-o" data-close>Cancel</button></div>
+</form>

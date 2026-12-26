@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Reports{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('chart') }} Reports</h1></div>
+<div class="cols c3">{% for key, title, ic, desc in reports %}<a class="card rep" href="{{ url_for('report_view', name=key) }}"><span class="ki k{{ loop.index }}">{{ icon(ic) }}</span><b>{{ title }}</b><small>{{ desc }}</small></a>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_widgets.html" import barchart %}
+{% block crumb %}Dashboard{% endblock %}
+{% block body %}
+<div class="phead"><div><h1>{{ icon('home') }} Dashboard</h1><p>{{ today|pretty_date }} · {{ S.academic_year }}, {{ S.term }}</p></div></div>
+<div class="kpis lead">
+  <a class="kpi" href="{{ url_for('mod_list', key='students', tab='Active') }}"><span class="ki k1">{{ icon('users') }}</span><div><small>Active students</small><b>{{ kpi.students }}</b></div></a>
+  <a class="kpi" href="{{ url_for('attendance') }}"><span class="ki k2">{{ icon('user-check') }}</span><div><small>Attendance today</small><b>{{ '%s%%'|format(kpi.att) if kpi.att is not none else '—' }}</b><em>{{ 'marked' if kpi.att is not none else 'not marked yet' }}</em></div></a>
+  <a class="kpi" href="{{ url_for('accounts') if user.role != 'teacher' }}"><span class="ki k3">{{ icon('wallet') }}</span><div><small>Today's collection</small><b>{{ S.currency }} {{ kpi.today|money0 }}</b><em>{{ kpi.today_n }} payment{{ '' if kpi.today_n == 1 else 's' }}</em></div></a>
+  <a class="kpi" href="{{ url_for('report_view', name='outstanding') }}"><span class="ki k6">{{ icon('alert') }}</span><div><small>Outstanding fees</small><b>{{ S.currency }} {{ kpi.outstanding|money0 }}</b><em>{{ kpi.owing }} pupil{{ '' if kpi.owing == 1 else 's' }} owing</em></div></a>
+</div>
+<div class="cols c21">
+  <div class="card"><div class="card-h"><h2>Needs your attention</h2></div>
+    <div class="items">{% for label, n, sub, url, tone in items %}<a class="item {{ tone if n else 'ok' }}" href="{{ url }}"><b>{{ n }}</b><span>{{ label }}</span><small>{{ sub if n else 'all clear' }}</small></a>{% endfor %}</div></div>
+  <div class="card"><div class="card-h"><h2>Today's accounts</h2><span class="muted">{{ today|d }}</span></div>
+    <div class="acc"><div><small>Income</small><b class="gr">{{ S.currency }} {{ inc|money }}</b></div><div><small>Expenses</small><b class="rd">{{ S.currency }} {{ exp|money }}</b></div><div><small>Net</small><b>{{ S.currency }} {{ (inc - exp)|money }}</b></div></div></div>
+</div>
+<div class="qa"><span class="qa-l">Quick actions</span>
+  {% if pw('students') %}<a class="qi" data-modal href="{{ url_for('mod_new', key='students', next=url_for('dashboard')) }}"><span class="q q1">{{ icon('user-plus') }}</span>Add student</a>{% endif %}
+  {% if pw('payments') %}<a class="qi" data-modal href="{{ url_for('mod_new', key='payments', next=url_for('dashboard')) }}"><span class="q q2">{{ icon('wallet') }}</span>Record payment</a>{% endif %}
+  {% if pw('notices') %}<a class="qi" data-modal href="{{ url_for('mod_new', key='notices', next=url_for('dashboard')) }}"><span class="q q3">{{ icon('megaphone') }}</span>Post notice</a>{% endif %}
+  <a class="qi" href="{{ url_for('attendance') }}"><span class="q q4">{{ icon('check-square') }}</span>Mark attendance</a>
+  {% if pw('exams') %}<a class="qi" data-modal href="{{ url_for('mod_new', key='exams', next=url_for('dashboard')) }}"><span class="q q5">{{ icon('award') }}</span>Schedule exam</a>{% endif %}
+  <a class="qi" href="{{ url_for('mod_list', key='helpdesk') }}"><span class="q q6">{{ icon('life-buoy') }}</span>View helpdesk</a>
+</div>
+<div class="cols c21">
+  <div class="card"><div class="card-h"><h2>Fee collection, last 30 days</h2></div>{{ barchart(fee_chart, 3) }}</div>
+  <div class="card"><div class="card-h"><h2>Attendance, last 7 days (%)</h2></div>{{ barchart(att_chart) }}</div>
+</div>
+<div class="sect">At a glance</div>
+<div class="card glance">
+  <a href="{{ url_for('mod_list', key='teachers') }}"><b>{{ kpi.staff }}</b> Teachers</a>
+  <a href="{{ url_for('mod_list', key='classes') }}"><b>{{ kpi.classes }}</b> Classes</a>
+  <a href="{{ url_for('mod_list', key='subjects') }}"><b>{{ kpi.subjects }}</b> Subjects</a>
+  <a href="{{ url_for('mod_list', key='parents') }}"><b>{{ kpi.parents }}</b> Parents</a>
+  <a href="{{ url_for('mod_list', key='exams') }}"><b>{{ kpi.exams }}</b> Active exams</a>
+  <a href="{{ url_for('mod_list', key='discipline', tab='Open') }}"><b>{{ kpi.incidents }}</b> Open incidents</a>
+</div>
+<div class="cols c3">
+  <div class="card"><div class="card-h"><h2>Notices</h2><a href="{{ url_for('mod_list', key='notices') }}">All</a></div>
+    {% for n in notices %}<div class="li"><b>{{ n.title }}</b><small>{{ n.date|d }} · {{ n.audience }}</small></div>{% else %}<p class="muted">No notices.</p>{% endfor %}</div>
+  <div class="card"><div class="card-h"><h2>Coming up</h2><a href="{{ url_for('calendar') }}">Calendar</a></div>
+    {% for e in events %}<div class="li"><b>{{ e.title }}</b><small>{{ e.start_date|d }} · {{ e.kind }}</small></div>{% endfor %}
+    {% for e in exams %}<div class="li"><b>{{ e.name }}</b><small>Exam · {{ e.start_date|d }} · {{ e.cls }}</small></div>{% endfor %}
+    {% if not events and not exams %}<p class="muted">Nothing scheduled.</p>{% endif %}</div>
+  <div class="card"><div class="card-h"><h2>Recent activity</h2>{% if user.role == 'admin' %}<a href="{{ url_for('activity') }}">All</a>{% endif %}</div>
+    {% for a in recent %}<div class="li"><b>{{ a.action }}</b><small>{{ a.full_name or 'System' }} · {{ a.created_at[:16] }}{% if a.detail %} · {{ a.detail }}{% endif %}</small></div>{% else %}<p class="muted">No activity yet.</p>{% endfor %}</div>
+</div>
+{% endblock %}

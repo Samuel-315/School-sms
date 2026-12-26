@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Messages{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('message') }} Messages</h1></div>
+{% if mode == 'parent' %}<form class="card" method="post" action="{{ url_for('inbox_start') }}">{{ csrf_input() }}<h2>Write to a teacher</h2><div class="grid2">
+<label class="fld"><span>About</span><select name="sid" id="sidpick">{% for k in ks %}<option value="{{ k.id }}">{{ k.full_name }} ({{ k.cls }})</option>{% endfor %}</select></label>
+<label class="fld"><span>Teacher</span><select name="tid">{% for k in ks %}{% for t in who[k.id] %}<option value="{{ t.id }}" data-for="{{ k.id }}">{{ k.full_name.split()[0] }}: {{ t.full_name }} ({{ t.what }})</option>{% endfor %}{% endfor %}</select></label></div>
+<p class="muted">Pick the child, then a teacher from that child's list.</p><button class="btn btn-p">{{ icon('message') }} Open conversation</button></form>{% endif %}
+<div class="card flush"><div class="tbar"><b>Conversations</b></div><div class="twrap"><table class="tbl"><thead><tr><th>Pupil</th><th>{{ 'Sent to' if mode == 'parent' else 'Parent' }}</th><th>Status</th><th></th></tr></thead><tbody>
+{% for t in threads %}<tr><td><b>{{ t.pupil }}</b></td><td>{{ t.other }}</td><td>{% if t.teacher_id == 0 and t.status %}<span class="badge {{ badge_class(t.status) }}">{{ t.status }}</span>{% endif %}</td><td class="ra">{% if t.unread %}<span class="badge r">{{ t.unread }} new</span> {% endif %}<a class="btn btn-o btn-sm" href="{{ url_for('thread', sid=t.student_id, tid=t.teacher_id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="4"><div class="empty">No conversations yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% if mode == 'admin' %}
+<div class="card flush"><div class="tbar"><b>Parents who wrote to teachers</b></div>
+<p class="muted pad">You are told when a parent writes to a teacher, but you cannot read those messages. They stay between the parent and the teacher. Parents write to you directly by choosing "Head teacher / Proprietor".</p>
+<div class="twrap"><table class="tbl compact"><thead><tr><th>Pupil</th><th>Parent</th><th>Teacher</th><th>Messages</th><th>Last</th></tr></thead><tbody>
+{% for a in activity %}<tr><td>{{ a.pupil }}</td><td>{{ a.parent }}</td><td>{{ a.teacher }}</td><td>{{ a.n }}</td><td>{{ a.last }}</td></tr>{% else %}<tr><td colspan="5"><div class="empty">No messages to teachers yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endif %}
+{% endblock %}

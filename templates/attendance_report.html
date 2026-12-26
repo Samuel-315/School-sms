@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Attendance report{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('chart') }} Attendance report</h1><div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('attendance', class_id=cid) }}">{{ icon('left') }} Mark attendance</a><a class="btn btn-o btn-sm" href="{{ url_for('attendance_report', pdf=1, class_id=cid, **{'from': start, 'to': end}) }}">{{ icon('download') }} PDF</a><button class="btn btn-o btn-sm" data-print>{{ icon('printer') }} Print</button></div></div>
+<form class="filters card" method="get">
+  <label class="fld"><span>Class</span><select name="class_id">{% for c in classes %}<option value="{{ c.id }}"{{ ' selected' if c.id == cid }}>{{ c.label }}</option>{% endfor %}</select></label>
+  <label class="fld"><span>From</span><input type="date" name="from" value="{{ start }}"></label>
+  <label class="fld"><span>To</span><input type="date" name="to" value="{{ end }}"></label>
+  <div class="fbtn"><button class="btn btn-d btn-sm">Show</button></div></form>
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Student</th><th>Present</th><th>Absent</th><th>Late</th><th>Half day</th><th>Days marked</th><th>Attendance</th></tr></thead><tbody>
+{% for x in rows %}<tr><td><b>{{ x.r.full_name }}</b> <small class="muted">{{ x.r.admission_no }}</small></td><td>{{ x.r.p or 0 }}</td><td>{{ x.r.a or 0 }}</td><td>{{ x.r.l or 0 }}</td><td>{{ x.r.h or 0 }}</td><td>{{ x.r.n }}</td>
+<td>{% if x.pct is not none %}<span class="badge {{ 'g' if x.pct >= 90 else 'a' if x.pct >= 75 else 'r' }}">{{ x.pct }}%</span>{% else %}<span class="muted">—</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7"><div class="empty">No students in this class.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

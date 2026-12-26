@@ -1,0 +1,47 @@
+{%- from "_icons.html" import icon -%}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2552">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="{{ url_for('static', filename='icon-192.png') }}">
+<title>{% block title %}{{ S.school_name }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"><script src="{{ url_for('static', filename='theme.js') }}"></script></head>
+<body class="{% block bodyclass %}{% endblock %}"{% if user %} data-uid="{{ user['id'] }}"{% endif %}>
+{% block shell %}
+<div class="shell">
+<aside class="side" id="side">
+  <div class="brandrow"><a class="brand" href="{{ url_for('home') }}"><span class="logo">{{ icon('cap') }}</span>
+    <span class="bt"><b>{{ S.school_name }}</b><small>School management</small></span></a><button type="button" class="ibtn sidec" id="sidec" title="Collapse or expand the menu" aria-label="Collapse or expand the menu">{{ icon('panel') }}</button></div>
+  <nav class="snav" aria-label="Main">
+  <div class="pins" id="pins" hidden><div class="sg">Pinned</div></div>
+  {% for label, items in nav %}
+    <div class="sgrp" data-group="{{ label }}"{% if items|selectattr('active')|list %} data-has-active="1"{% endif %}>
+      <button type="button" class="sg sgt" aria-expanded="true">{{ label }}<span class="sgn">{{ items|length }}</span>{% set tb = items|sum(attribute='badge') %}{% if tb %}<em class="sb sgb">{{ tb }}</em>{% endif %}<span class="chev">{{ icon('chevron-down') }}</span></button>
+      <div class="sitems">{% for it in items %}<div class="sirow"><a class="si{{ ' on' if it.active }}" href="{{ it.url }}" title="{{ it.label }}" data-key="{{ it.url }}">{{ icon(it.icon) }}<span>{{ it.label }}</span>{% if it.badge %}<em class="sb">{{ it.badge }}</em>{% endif %}</a><button type="button" class="pin" title="Pin to top" aria-label="Pin {{ it.label }}">{{ icon('star') }}</button></div>{% endfor %}</div>
+    </div>
+  {% endfor %}
+  {% if user and not nav %}<div class="sg">My school</div><a class="si on" href="{{ url_for('portal') }}">{{ icon('home') }}<span>My portal</span></a>{% endif %}
+  </nav>
+  {% if user %}<div class="suser"><span class="av">{{ user['full_name'][:1]|upper }}</span>
+    <span class="sun"><b>{{ user['full_name'] }}</b><small>{{ user['role']|capitalize }}</small></span>
+    <form method="post" action="{{ url_for('logout') }}">{{ csrf_input() }}<button class="ibtn" title="Sign out" aria-label="Sign out">{{ icon('logout') }}</button></form></div>{% endif %}
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="main">
+<header class="top">
+  <button class="ibtn menu" id="menu" aria-label="Menu">{{ icon('menu') }}</button>
+  <div class="crumb">{% if crumb_group %}<span class="cg">{{ crumb_group }}</span><span class="cs">/</span>{% endif %}{% block crumb %}{% endblock %}</div>
+  {% if user and user['role'] in ('admin','clerk','teacher','supervisor') %}<form class="gsearch" action="{{ url_for('search') }}" method="get" role="search"><span class="gi">{{ icon('search') }}</span><input type="search" name="q" id="gq" placeholder="Search students, staff, fees…  ( / )" autocomplete="off" aria-label="Search"></form>{% endif %}
+  <div class="topr"><button type="button" class="themeb" data-theme-toggle><span class="th th-auto">{{ icon('monitor') }}</span><span class="th th-light">{{ icon('sun') }}</span><span class="th th-dark">{{ icon('moon') }}</span><span class="thl">Auto</span></button>{% if user %}<span class="chip">{{ S.academic_year }} · {{ S.term }}</span>
+    <a class="who" href="{{ url_for('account') if user['role'] in ('admin','clerk','teacher','supervisor') else url_for('portal') }}"><span class="av sm">{{ user['full_name'][:1]|upper }}</span><span class="wn">{{ user['full_name'] }}</span></a>{% endif %}</div>
+</header>
+<main class="page">
+{% for m in get_flashed_messages() %}<div class="flash" role="status">{{ icon('info') }}<span>{{ m }}</span><button class="fx" aria-label="Dismiss">{{ icon('x') }}</button></div>{% endfor %}
+{% block body %}{% endblock %}
+</main></div></div>
+<dialog id="dlg" class="dlg"><div id="dlg-body"></div></dialog>
+{% endblock %}
+{% if not user %}<button type="button" class="themeb floating" data-theme-toggle><span class="th th-auto">{{ icon('monitor') }}</span><span class="th th-light">{{ icon('sun') }}</span><span class="th th-dark">{{ icon('moon') }}</span><span class="thl">Auto</span></button>{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body></html>

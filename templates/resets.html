@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Password requests{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('key') }} Password requests</h1></div>
+<p class="muted">The phone number was checked against the school's records when the request came in. Making a new password shows it here once and texts it to that number if SMS is switched on. Staff passwords are reset by the admin under Users &amp; Staff.</p>
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Asked on</th><th>Name</th><th>Username</th><th>Phone</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.created }}</td><td>{{ r.full_name }}</td><td>{{ r.username }}</td><td>{{ r.phone }}</td><td><span class="badge {{ badge_class(r.status) }}">{{ r.status }}</span></td>
+<td class="ra">{% if r.status == 'Pending' %}<form method="post">{{ csrf_input() }}<input type="hidden" name="id" value="{{ r.id }}"><button class="btn btn-p btn-sm">Make new password</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6"><div class="empty">No requests.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

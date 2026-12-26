@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}<a href="{{ url_for('reports') }}">Reports</a> / {{ title }}{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('chart') }} {{ title }}</h1><div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('report_view', name=name, pdf=1, **request.args.to_dict()) }}">{{ icon('download') }} PDF</a><a class="btn btn-o btn-sm" title="Spreadsheet file you can open in Excel" href="{{ url_for('report_view', name=name, csv=1, **request.args.to_dict()) }}">{{ icon('download') }} Excel (CSV)</a><button class="btn btn-o btn-sm" data-print>{{ icon('printer') }} Print</button></div></div>
+{% if filters %}<form class="filters card" method="get">{% for f in filters %}<label class="fld"><span>{{ f.label }}</span>
+{% if f.kind == 'date' %}<input type="date" name="{{ f.name }}" value="{{ f.value }}">{% else %}<select name="{{ f.name }}">{% if f.name == 'class_id' %}<option value="">All classes</option>{% endif %}{% for v, l in f.opts %}<option value="{{ v }}"{{ ' selected' if f.value|string == v|string }}>{{ l }}</option>{% endfor %}</select>{% endif %}</label>{% endfor %}
+<div class="fbtn"><button class="btn btn-d btn-sm">Show</button></div></form>{% endif %}
+<div class="print-title"><h2>{{ S.school_name }}: {{ title }}</h2></div>
+{% if note %}<p class="muted">{{ note }}</p>{% endif %}
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr>{% for h in heads %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in rows %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ heads|length or 1 }}"><div class="empty">Nothing to show for these choices.</div></td></tr>{% endfor %}</tbody>
+{% if totals %}<tfoot><tr>{% for c in totals %}<td><b>{{ c }}</b></td>{% endfor %}</tr></tfoot>{% endif %}</table></div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Payroll{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('dollar') }} Payroll</h1>
+  <div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('payroll', month=month, pdf=1) }}">{{ icon('download') }} PDF</a>
+  {% if can_edit %}<a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key='salaries') }}">{{ icon('edit') }} Salaries ({{ n_sal }})</a>{% endif %}</div></div>
+<form class="filters card" method="get"><label class="fld"><span>Month</span><input type="month" name="month" value="{{ month }}" data-autosubmit></label><div class="fbtn"><button class="btn btn-d btn-sm">Show</button></div></form>
+{% if can_edit %}<div class="card"><form method="post" class="inl">{{ csrf_input() }}<input type="hidden" name="month" value="{{ month }}">
+  <button class="btn btn-p" name="act" value="generate">{{ icon('refresh') }} Work out payslips for {{ month }}</button>
+  {% if rows %}<button class="btn btn-o" name="act" value="payall" data-confirm="Mark every draft payslip for this month as paid and record it as an expense?">{{ icon('check') }} Mark all as paid</button>{% endif %}</form>
+  <p class="muted">SSNIT is taken from basic salary ({{ S.ssnit_employee }}% employee, {{ S.ssnit_employer }}% employer). PAYE uses the bands in Settings on pay after SSNIT. Check these against current GRA rules before paying staff. Paid payslips are not changed when you work them out again.</p></div>{% endif %}
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Staff</th><th>Gross</th><th>SSNIT</th><th>PAYE</th><th>Other</th><th>Net pay</th><th>Status</th><th class="ra">Actions</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.full_name }} <small class="muted">{{ r.role }}</small></td><td>{{ r.gross|money }}</td><td>{{ r.ssnit_employee|money }}</td><td>{{ r.paye|money }}</td><td>{{ r.other_deductions|money }}</td><td><b>{{ r.net|money }}</b></td>
+<td><span class="badge {{ badge_class(r.status) }}">{{ r.status }}</span></td>
+<td class="ra"><div class="acts"><a class="ib" title="Payslip" href="{{ url_for('payslip', pid=r.id) }}">{{ icon('eye') }}</a>
+{% if can_edit and r.status == 'Draft' %}<form method="post">{{ csrf_input() }}<input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="id" value="{{ r.id }}"><button class="ib" name="act" value="pay" title="Mark as paid">{{ icon('check') }}</button></form>{% endif %}</div></td></tr>
+{% else %}<tr><td colspan="8"><div class="empty">No payslips for {{ month }}. {% if n_sal %}Use the button above to work them out.{% else %}Add each staff member's pay under Salaries first.{% endif %}</div></td></tr>{% endfor %}
+{% if rows %}<tr class="tot"><td><b>Total</b></td><td><b>{{ tot.gross|money }}</b></td><td><b>{{ tot.ssnit_employee|money }}</b></td><td><b>{{ tot.paye|money }}</b></td><td></td><td><b>{{ tot.net|money }}</b></td><td colspan="2"></td></tr>{% endif %}
+</tbody></table></div></div>
+{% endblock %}

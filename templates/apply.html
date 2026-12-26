@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block bodyclass %}plain{% endblock %}
+{% block title %}Apply · {{ S.school_name }}{% endblock %}
+{% block shell %}
+<div class="auth"><div class="auth-art"><span class="logo big">{{ icon('cap') }}</span><h1>{{ S.school_name }}</h1><p>Apply for a place online. The school office will contact you.</p></div>
+<div class="auth-card">
+{% if closed %}<h2>Applications are closed</h2><p class="muted">Online applications are not open right now. Please visit the school office.</p>
+{% elif done %}<h2>Application received</h2><div class="flash">{{ icon('check') }}<span>Your reference is <b>{{ done }}</b>. Keep it safe. The office will call you on the phone number you gave.</span></div>
+<a class="btn btn-o btn-block" href="{{ url_for('apply_status', code=code) }}">Check application status</a>
+{% else %}<form method="post">{{ csrf_input() }}<h2>Admission application</h2>
+{% if err %}<div class="flash bad">{{ icon('alert') }}<span>{{ err }}</span></div>{% endif %}
+<label class="fld"><span>Child's full name *</span><input name="applicant_name" required value="{{ f.get('applicant_name','') }}"></label>
+<div class="grid2"><label class="fld"><span>Gender</span><select name="gender"><option value="">-</option><option>Male</option><option>Female</option></select></label>
+<label class="fld"><span>Date of birth</span><input type="date" name="dob" value="{{ f.get('dob','') }}"></label></div>
+<label class="fld"><span>Applying for class *</span><select name="class_id" required><option value="">{{ 'Choose a class' if classes else 'No classes are open yet' }}</option>{% for c in classes %}<option value="{{ c.id }}"{{ ' selected' if f.get('class_id')|string == c.id|string }}>{{ c.label }}</option>{% endfor %}</select></label>
+<label class="fld"><span>Previous school</span><input name="previous_school" value="{{ f.get('previous_school','') }}"></label>
+<div class="grid2"><label class="fld"><span>Parent / guardian *</span><input name="guardian_name" required value="{{ f.get('guardian_name','') }}"></label>
+<label class="fld"><span>Phone *</span><input name="guardian_phone" type="tel" required value="{{ f.get('guardian_phone','') }}"></label></div>
+<label class="fld"><span>Email</span><input name="email" type="email" value="{{ f.get('email','') }}"></label>
+<label class="fld"><span>Home address</span><input name="address" value="{{ f.get('address','') }}"></label>
+<label class="fld hp"><span>Leave this empty</span><input name="website" tabindex="-1" autocomplete="off"></label>
+<button class="btn btn-p btn-block">Submit application</button>
+<p class="muted"><a href="{{ url_for('apply_status', code=code) }}">Already applied? Check status</a></p></form>{% endif %}
+</div></div>
+{% endblock %}

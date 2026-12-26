@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Report card setup{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('settings') }} Report card setup</h1><div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('report_preview') }}" target="_blank" rel="noopener">{{ icon('eye') }} See a sample card</a><a class="btn btn-p btn-sm" href="{{ url_for('publish') }}">{{ icon('send') }} Publish results</a></div></div>
+<form method="post">{{ csrf_input() }}
+<div class="card"><h2>Term dates (printed on every report card)</h2><p class="muted">Only the admin sets these. They appear on the card as <b>VACATION DATE</b> and <b>RESUMPTION DATE</b>, and parents see them on their home page. To use different dates for one exam, edit that exam under Exams.</p>
+<div class="grid2"><label class="fld"><span>Academic year</span><input name="academic_year" value="{{ S.academic_year }}" placeholder="2026/2027"></label>
+<label class="fld"><span>Current term</span><select name="term">{% for t in terms %}<option{{ ' selected' if S.term == t }}>{{ t }}</option>{% endfor %}</select></label>
+<label class="fld"><span>Term begins</span><input type="date" name="term_start" value="{{ S.term_start }}"></label>
+<label class="fld"><span>Vacation date (term ends)</span><input type="date" name="term_end" value="{{ S.term_end }}"></label>
+<label class="fld"><span>Resumption date (next term begins)</span><input type="date" name="next_term" value="{{ S.next_term }}"></label></div>
+<p class="muted">Attendance on the card is counted from "Term begins" to "Vacation date".</p></div>
+<div class="card"><h2>Letters on the report card</h2><p class="muted">Choose how the words look: ALL CAPITALS, all lowercase or Title Case. The first choice changes everything. Choices below it change only that part, so you can, for example, keep the school name in capitals and the remarks in lowercase.</p>
+{% set opts = [('default','Original design'),('upper','ALL CAPITALS'),('lower','all lowercase'),('title','Title Case')] %}
+<label class="fld"><span>Everything on the card</span><select name="rc_all">{% for v, l in opts %}<option value="{{ v }}"{{ ' selected' if S.rc_all == v }}>{{ l }}</option>{% endfor %}</select></label>
+<div class="grid2">{% for k, label in case_groups %}<label class="fld"><span>{{ label }}</span><select name="{{ k }}">{% for v, l in opts %}<option value="{{ v }}"{{ ' selected' if S[k] == v }}>{{ l }}</option>{% endfor %}</select></label>{% endfor %}</div>
+<p class="muted">Save, then open "See a sample card" to check it.</p></div>
+<div class="stick"><button class="btn btn-p">Save</button></div></form>
+{% endblock %}

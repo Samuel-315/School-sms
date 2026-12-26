@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Messages{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('message') }} Messages (SMS)</h1>
+  <div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key='sms_log') }}">{{ icon('clock') }} Message history</a></div></div>
+{% if provider == 'test' or not keyed %}<div class="flash">{{ icon('info') }}<span><b>Test mode.</b> Messages are written to the history but not sent to phones. {% if user.role == 'admin' %}Add your SMS provider and key in <a href="{{ url_for('settings_page') }}">Settings</a> to send for real.{% else %}Ask the admin to add the SMS provider key in Settings.{% endif %}</span></div>{% endif %}
+<form method="post" class="card">{{ csrf_input() }}
+  <h2>Write a message</h2>
+  <div class="grid2">
+    <label class="fld"><span>Send to</span><select name="audience">
+      {% for v, l in [('class','Parents of one class'),('all','Parents of all pupils'),('owing','Parents who owe fees'),('absent','Parents of pupils absent on a day'),('staff','All staff'),('one','One phone number')] %}<option value="{{ v }}"{{ ' selected' if kind == v }}>{{ l }}</option>{% endfor %}</select></label>
+    <label class="fld"><span>Class (for "one class")</span><select name="class_id">{% for c in classes %}<option value="{{ c.id }}"{{ ' selected' if f.get('class_id')|string == c.id|string }}>{{ c.label }}</option>{% endfor %}</select></label>
+    <label class="fld"><span>Day (for "absent")</span><input type="date" name="date" value="{{ f.get('date') or today }}"></label>
+    <label class="fld"><span>Phone number (for "one number")</span><input name="number" value="{{ f.get('number','') }}" placeholder="0244123456"></label>
+  </div>
+  <label class="fld"><span>Message</span><textarea name="message" rows="4" maxlength="480" required placeholder="Dear {parent}, {student} owes {balance}. Please pay at the school office. {school}">{{ msg }}</textarea></label>
+  <p class="muted">You can use <code>{parent}</code> <code>{student}</code> <code>{class}</code> <code>{balance}</code> <code>{school}</code>. They are filled in for each person. {{ sent_today }} message{{ '' if sent_today == 1 else 's' }} logged today.</p>
+  <div class="stick"><button class="btn btn-o" name="go" value="preview">{{ icon('eye') }} Preview recipients</button>
+  {% if can_send %}<button class="btn btn-p" name="go" value="send" data-confirm="Send this message now?">{{ icon('send') }} Send now</button>{% endif %}</div>
+</form>
+{% if audience %}<div class="card flush"><div class="tbar"><b>{{ audience|length }} recipient{{ '' if audience|length == 1 else 's' }}</b>
+  {% if sample %}<span class="muted">Example: {{ sample }}</span>{% endif %}</div>
+<div class="twrap"><table class="tbl compact"><thead><tr><th>Name</th><th>Phone</th></tr></thead><tbody>
+{% for name, phone, v in audience[:200] %}<tr><td>{{ name }}</td><td>{{ phone or '(none)' }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% elif request.method == 'POST' %}<div class="card empty">Nobody matches that choice.</div>{% endif %}
+{% endblock %}

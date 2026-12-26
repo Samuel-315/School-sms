@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}<a href="{{ url_for('results') }}">Results</a> / {{ e.name }}{% endblock %}
+{% block body %}
+<div class="phead"><div><h1>{{ icon('list') }} {{ e.name }} <span class="badge {{ badge_class(e.status) }}">{{ e.status }}</span></h1><p class="muted">{{ e.cls }} · {{ e.term }} {{ e.academic_year }}</p></div>
+  <div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('exam_marks', eid=e.id) }}">{{ icon('edit') }} Enter marks</a>
+  {% if can_edit %}<a class="btn btn-o btn-sm" href="{{ url_for('exam_remarks', eid=e.id) }}">{{ icon('message') }} Report card remarks</a>{% endif %}
+  <a class="btn btn-p" href="{{ url_for('report_pdf', eid=e.id) }}" target="_blank">{{ icon('printer') }} Report cards (PDF)</a></div></div>
+{% if not results %}<div class="card empty">No results yet. Enter marks for at least one subject.</div>{% else %}
+<div class="card flush"><div class="twrap"><table class="tbl compact"><thead><tr><th>Pos.</th><th>Student</th>{% for s in subjects %}<th>{{ s.name }}</th>{% endfor %}<th>Total</th><th></th></tr></thead><tbody>
+{% for r in results %}<tr><td><span class="badge {{ 'g' if r.position <= 3 else 'n' }}">{{ ordinal(r.position) }}</span></td><td><b>{{ r.student.name }}</b></td>
+{% for row in r.rows %}{% set pct = (row.total * 100 / mx) if row.total is not none else none %}<td class="{{ 'bad' if pct is not none and pct < pass_pct[subjects[loop.index0].id] }}" title="{{ row.remark }}">{{ '%g'|format(row.total) if row.total is not none else '' }}</td>{% endfor %}
+<td><b>{{ '%g'|format(r.total) }}</b></td><td class="ra"><a class="ib" title="Report card" target="_blank" href="{{ url_for('report_pdf', eid=e.id, student_id=r.student.id) }}">{{ icon('download') }}</a></td></tr>{% endfor %}
+</tbody><tfoot><tr><td></td><td>Class average</td>{% for s in subjects %}<td>{{ avg[s.id] if avg[s.id] is not none else '' }}</td>{% endfor %}<td></td><td></td></tr></tfoot></table></div></div>
+<p class="muted">Red marks are below the subject's pass mark. Positions use the total of all subjects; equal totals share a position.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}<a href="{{ url_for('inbox') }}">Messages</a> / {{ st.full_name }}{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('message') }} {{ st.full_name }} <small class="muted">({{ st.cls }})</small></h1><p class="muted">With {{ teacher.full_name if me == 'Parent' else (st.parent_name or 'the parent') }}{% if status %} · <span class="badge {{ badge_class(status) }}">{{ status }}</span>{% endif %}</p></div>
+{% if tid == 0 and user.role == 'admin' %}<form class="card inl" method="post">{{ csrf_input() }}<input type="hidden" name="act" value="status"><label class="fld"><span>Status (only you can change this)</span><select name="status">{% for s_ in ['Open','Pending','Resolved','Rejected'] %}<option{{ ' selected' if status == s_ }}>{{ s_ }}</option>{% endfor %}</select></label><div class="fbtn"><button class="btn btn-o btn-sm">Update status</button></div></form>{% endif %}
+<div class="card chat">{% for m in msgs %}<div class="msg {{ 'mine' if m.sender == me else 'theirs' }}"><small>{{ ('School admin' if tid == 0 else 'Teacher') if m.sender == 'Teacher' and m.sender != me else (m.sender if m.sender != me else 'You') }} · {{ m.created }}{% if m.kind == 'Meeting request' %} · <b>Meeting request{% if m.preferred_date %} for {{ m.preferred_date|d }}{% endif %}</b>{% endif %}</small><p>{{ m.body }}</p></div>
+{% else %}<p class="muted">No messages yet. Write the first one below.</p>{% endfor %}</div>
+<form class="card" method="post">{{ csrf_input() }}
+{% if me == 'Parent' %}<div class="grid2"><label class="fld"><span>Type</span><select name="kind"><option>Message</option><option>Meeting request</option></select></label>
+<label class="fld"><span>Preferred date (for a meeting)</span><input type="date" name="preferred_date" min="{{ today }}"></label></div>{% endif %}
+<label class="fld"><span>Your message</span><textarea name="body" rows="3" maxlength="2000" required></textarea></label><button class="btn btn-p">{{ icon('send') }} Send</button></form>
+{% endblock %}

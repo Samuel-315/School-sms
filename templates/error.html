@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Error{% endblock %}
+{% block body %}
+<div class="card empty big"><h1>{{ code }}</h1><p>{{ msg }}</p><a class="btn btn-p" href="{{ url_for('home') }}">Back to home</a></div>
+{% endblock %}

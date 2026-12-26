@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block bodyclass %}plain{% endblock %}
+{% block title %}Sign in · {{ S.school_name }}{% endblock %}
+{% block shell %}
+<div class="auth">
+  <div class="auth-art"><span class="logo big">{{ icon('cap') }}</span><h1>{{ S.school_name }}</h1>
+    <p>Admissions, classes, attendance, exams, fees and more, in one place.</p>
+    <ul><li>{{ icon('check') }} Teachers mark attendance and enter scores</li><li>{{ icon('check') }} Office staff collect fees and print receipts</li><li>{{ icon('check') }} Parents see results, attendance and balances</li></ul></div>
+  <form class="auth-card" method="post">{{ csrf_input() }}
+    <h2>Sign in</h2><p class="muted">Use the username your school gave you.</p>
+    {% for m in get_flashed_messages() %}<div class="flash">{{ icon('info') }}<span>{{ m }}</span></div>{% endfor %}
+    {% if err %}<div class="flash bad">{{ icon('alert') }}<span>{{ err }}</span></div>{% endif %}
+    {% if schools|length > 1 %}<label class="fld"><span>School</span><select name="school" required><option value="">Choose your school</option>{% for sc in schools %}<option value="{{ sc.code }}"{{ ' selected' if sc.code == code }}>{{ sc.name }}</option>{% endfor %}</select></label>{% endif %}
+    <label class="fld"><span>Username</span><input name="username" autocomplete="username" required autofocus></label>
+    <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn btn-p btn-block">Sign in</button>
+    <p class="muted center"><a href="{{ url_for('forgot') }}">Forgot your password?</a></p>
+    {% if S.online_admissions == '1' and code %}<p class="muted center"><a href="{{ url_for('apply', code=code) }}">Applying for a place? Apply online</a></p>{% endif %}
+  </form>
+</div>
+{% endblock %}

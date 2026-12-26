@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Leave request{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('calendar') }} Tell the school your child will be away</h1></div>
+<form class="card" method="post">{{ csrf_input() }}<div class="grid2">
+<label class="fld"><span>Child</span><select name="sid">{% for k in ks %}<option value="{{ k.id }}">{{ k.full_name }}</option>{% endfor %}</select></label><span></span>
+<label class="fld"><span>From</span><input type="date" name="from_date" min="{{ today }}" required></label><label class="fld"><span>To</span><input type="date" name="to_date" min="{{ today }}" required></label></div>
+<label class="fld"><span>Reason</span><textarea name="reason" rows="3" required></textarea></label><button class="btn btn-p">Send request</button></form>
+<div class="card flush"><div class="tbar"><b>Your requests</b></div><div class="twrap"><table class="tbl"><thead><tr><th>Child</th><th>Dates</th><th>Reason</th><th>Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.full_name }}</td><td>{{ r.from_date|d }} to {{ r.to_date|d }}</td><td>{{ r.reason }}</td><td><span class="badge {{ badge_class(r.status) }}">{{ r.status }}</span>{% if r.reply %}<small class="muted"> {{ r.reply }}</small>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4"><div class="empty">No requests yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Settings{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('settings') }} Settings</h1></div>
+<form method="post">{{ csrf_input() }}
+{% for title, fields in groups %}<div class="card"><h2>{{ title }}</h2><div class="grid2">
+{% for k, label, kind in fields %}<label class="fld"><span>{{ label }}</span>
+{% if kind == 'select' %}<select name="{{ k }}">{% for t in terms %}<option{{ ' selected' if S[k] == t }}>{{ t }}</option>{% endfor %}</select>
+{% elif kind == 'date' %}<input type="date" name="{{ k }}" value="{{ S[k] }}">{% elif kind == 'int' %}<input type="number" name="{{ k }}" value="{{ S[k] }}" min="1" max="200">{% else %}<input name="{{ k }}" value="{{ S[k] }}">{% endif %}</label>{% endfor %}</div></div>{% endfor %}
+<div class="card"><h2>Grading remarks</h2><p class="muted">One band per line as <code>from-to,Remark</code>. Used on report cards (percentage of the total).</p><textarea name="bands" rows="5">{{ S.bands }}</textarea></div>
+<div class="card"><h2>School days and periods</h2><p class="muted">Tick the days school runs. Period times are edited under <a href="{{ url_for('mod_list', key='periods') }}">Periods &amp; times</a>.</p>
+<div class="seg">{% for d in all_days %}<label><input type="checkbox" name="school_days" value="{{ d }}"{{ ' checked' if d in S.school_days.split(',') }}><span>{{ d }}</span></label>{% endfor %}</div></div>
+<div class="card"><h2>Online admissions</h2><label class="check"><input type="checkbox" name="online_admissions" value="1"{{ ' checked' if S.online_admissions == '1' }}> Let parents apply online{% if school %} (link: <code>/apply/{{ school.code }}</code>){% endif %}</label></div>
+<div class="card"><h2>Parent and student portal</h2><p class="muted">Results only show once an exam's status is set to <b>Published</b> (under Exams).</p>
+{% for k, l in [('parents_download_report','Parents can download the report card PDF'),('students_see_results','Students can see their published results'),('students_see_remarks','Students can see teacher and head teacher remarks'),('students_see_fees','Students can see fee balances and receipts'),('alert_absent','Text the parent when a pupil is marked absent'),('alert_results','Text parents when an exam is published')] %}<label class="check"><input type="checkbox" name="{{ k }}" value="1"{{ ' checked' if S[k] == '1' }}> {{ l }}</label>
+{% endfor %}</div>
+<div class="card"><h2>Report card letters</h2><p class="muted">Choose how the words on the printed report card look. "Original design" keeps the card as it is now. The first choice changes everything; choices below it change only that part. <a href="{{ url_for('report_preview') }}" target="_blank" rel="noopener">See a sample card</a> (save your changes first).</p>
+{% set opts = [('default','Original design'),('upper','ALL CAPITALS'),('lower','all lowercase'),('title','Title Case')] %}
+<label class="fld"><span>Everything on the card</span><select name="rc_all">{% for v, l in opts %}<option value="{{ v }}"{{ ' selected' if S.rc_all == v }}>{{ l }}</option>{% endfor %}</select></label>
+<div class="grid2">{% for k, label in case_groups %}<label class="fld"><span>{{ label }}</span><select name="{{ k }}">{% for v, l in opts %}<option value="{{ v }}"{{ ' selected' if S[k] == v }}>{{ l }}</option>{% endfor %}</select></label>{% endfor %}</div></div>
+<div class="card"><h2>SMS</h2><div class="grid2"><label class="fld"><span>Provider</span><select name="sms_provider"><option value="test"{{ ' selected' if S.sms_provider == 'test' }}>Test mode (nothing is sent)</option><option value="arkesel"{{ ' selected' if S.sms_provider == 'arkesel' }}>Arkesel</option></select></label>
+<label class="fld"><span>Sender name (max 11 letters)</span><input name="sms_sender" maxlength="11" value="{{ S.sms_sender }}"></label>
+<label class="fld"><span>API key</span><input name="sms_key" type="password" autocomplete="off" value="{{ S.sms_key }}"></label></div></div>
+<div class="card"><h2>Payroll rates</h2><div class="grid2"><label class="fld"><span>SSNIT employee %</span><input name="ssnit_employee" value="{{ S.ssnit_employee }}"></label><label class="fld"><span>SSNIT employer %</span><input name="ssnit_employer" value="{{ S.ssnit_employer }}"></label></div>
+<label class="fld"><span>PAYE bands</span><textarea name="paye_bands" rows="7">{{ S.paye_bands }}</textarea></label><p class="muted">One band per line as <code>width,rate%</code>. A blank width means "everything above". Check the figures against current Ghana Revenue Authority rates.</p></div>
+<div class="card"><h2>BECE and WASSCE</h2><label class="fld"><span>Core subject words (comma separated)</span><input name="core_keywords" value="{{ S.core_keywords }}"></label>
+<div class="grid2"><label class="fld"><span>BECE grade bands</span><textarea name="bece_bands" rows="9">{{ S.bece_bands }}</textarea></label><label class="fld"><span>WASSCE grade bands</span><textarea name="wassce_bands" rows="9">{{ S.wassce_bands }}</textarea></label></div>
+<p class="muted">One per line as <code>from-to,Grade</code> (percent).</p></div>
+<div class="card"><h2>Backup</h2><p class="muted">Download a full copy of this school's data. Do this often and keep it somewhere safe.</p><a class="btn btn-o" href="{{ url_for('backup') }}">{{ icon('download') }} Download backup</a></div>
+<div class="stick"><button class="btn btn-p">{{ icon('check') }} Save settings</button></div></form>
+{% endblock %}

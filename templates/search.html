@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Search{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('search') }} Search</h1></div>
+<form class="filters card" method="get" action="{{ url_for('search') }}"><label class="fld grow"><span>Look for a name, admission number, phone number, receipt number or fee item</span><input name="q" value="{{ term }}" autofocus></label><div class="fbtn"><button class="btn btn-d btn-sm">{{ icon('search') }} Search</button></div></form>
+{% if short %}<div class="card empty"><h3>Type at least 2 letters</h3><p>Try a pupil's name, an admission number or a receipt number.</p></div>
+{% elif not groups %}<div class="card empty"><h3>Nothing found for "{{ term }}"</h3><p>Check the spelling, or try part of the name or phone number.</p></div>
+{% else %}{% for title, ic, rows in groups %}<div class="card flush"><div class="tbar"><b>{{ icon(ic) }} {{ title }}</b><span class="muted">{{ rows|length }}</span></div>
+{% for r in rows %}<a class="srow" href="{{ r.url }}"><b>{{ r.title }}</b><small>{{ r.sub }}</small></a>{% endfor %}</div>{% endfor %}{% endif %}
+{% endblock %}

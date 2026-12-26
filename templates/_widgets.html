@@ -1,0 +1,8 @@
+{% macro barchart(c, step=1, money=false) %}
+{% if not c.bars %}<div class="empty slim"><p>No figures to chart yet.</p></div>{% else %}
+<svg class="chart {{ c.color }}" viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-label="Bar chart" preserveAspectRatio="none">
+  <line class="base" x1="0" y1="{{ c.h - 18 }}" x2="{{ c.w }}" y2="{{ c.h - 18 }}"/>
+  {% for b in c.bars %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2"><title>{{ b.label }}: {{ '{:,.0f}'.format(b.v) }}</title></rect>
+  {% if loop.index0 % step == 0 %}<text x="{{ b.cx }}" y="{{ c.h - 4 }}" text-anchor="middle">{{ b.label }}</text>{% endif %}{% endfor %}
+</svg>{% endif %}
+{% endmacro %}

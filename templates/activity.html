@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Activity log{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('activity') }} Activity log</h1></div>
+<form class="filters card" method="get"><label class="fld grow"><span>Search</span><input name="q" value="{{ qs }}" placeholder="Person, action or detail…"></label><div class="fbtn"><button class="btn btn-d btn-sm">Search</button></div></form>
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr></thead><tbody>
+{% for a in rows %}<tr><td class="muted">{{ a.created_at[:16] }}</td><td>{{ a.full_name or 'System' }}</td><td><b>{{ a.action }}</b></td><td>{{ a.detail }}</td></tr>{% else %}<tr><td colspan="4"><div class="empty">Nothing recorded yet.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

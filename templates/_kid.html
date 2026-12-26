@@ -1,0 +1,2 @@
+{% if ks|length > 1 %}<form class="filters card" method="get"><label class="fld"><span>Child</span><select name="sid" data-autosubmit>{% for k in ks %}<option value="{{ k.id }}"{{ ' selected' if kid and k.id == kid.id }}>{{ k.full_name }} ({{ k.cls }})</option>{% endfor %}</select></label></form>{% endif %}
+{% if not kid %}<div class="card empty">No pupil is linked to your account yet. Please contact the school office.</div>{% endif %}

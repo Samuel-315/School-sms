@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Homework{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('notebook') }} Homework</h1></div>
+{% include "_kid.html" %}
+{% if kid %}<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Due</th><th>Subject</th><th>Task</th><th>Teacher</th><th></th></tr></thead><tbody>
+{% for h in rows %}<tr><td><b>{{ h.due_date|d }}</b>{% if h.due_date < today %} <span class="badge r">Past</span>{% elif h.due_date == today %} <span class="badge a">Today</span>{% endif %}</td><td>{{ h.subject or '' }}</td>
+<td><b>{{ h.title }}</b>{% if h.description %}<p class="muted">{{ h.description }}</p>{% endif %}</td><td>{{ h.teacher or '' }}</td>
+<td>{% if h.file %}<a class="btn btn-o btn-sm" target="_blank" rel="noopener" href="{{ url_for('upload', name=h.file) }}">{{ icon('download') }} File</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5"><div class="empty">No homework set for {{ kid.cls }}.</div></td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

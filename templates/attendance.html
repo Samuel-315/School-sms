@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Attendance{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('check-square') }} Attendance</h1>
+  <div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('attendance_report', class_id=cid) }}">{{ icon('chart') }} Attendance report</a></div></div>
+<form class="filters card" method="get">
+  <label class="fld"><span>Class</span><select name="class_id" data-autosubmit>{% for c in classes %}<option value="{{ c.id }}"{{ ' selected' if c.id == cid }}>{{ c.label }}</option>{% endfor %}</select></label>
+  <label class="fld"><span>Date</span><input type="date" name="date" value="{{ date }}" max="{{ today }}" data-autosubmit></label>
+  <label class="fld grow"><span>Find a student</span><input type="search" id="find" placeholder="Type a name…"></label>
+</form>
+{% if not students %}<div class="card empty">This class has no active students yet.</div>{% else %}
+<form method="post" id="attform">{{ csrf_input() }}<input type="hidden" name="class_id" value="{{ cid }}"><input type="hidden" name="date" value="{{ date }}">
+<div class="card flush">
+  <div class="tbar"><div class="chips">{% for code, label in codes %}<span class="badge {{ {'P':'g','A':'r','L':'a','H':'b'}[code] }}">{{ label }}: <b data-count="{{ code }}">{{ counts[code] }}</b></span>{% endfor %}</div>
+  {% if writable %}<div class="pact"><button type="button" class="btn btn-o btn-sm" data-markall="P">Mark all present</button>
+    <button type="button" class="btn btn-o btn-sm" data-markall="A">Mark all absent</button>
+    {% if prev_date %}<button type="button" class="btn btn-o btn-sm" data-copyprev>Copy {{ prev_date|d }}</button>{% endif %}</div>{% endif %}</div>
+  <div class="twrap"><table class="tbl"><thead><tr><th>#</th><th>Student</th><th>Status</th><th>Remark</th></tr></thead><tbody>
+  {% for s in students %}{% set cur = marks[s.id].status if s.id in marks else '' %}
+  <tr data-name="{{ s.full_name|lower }}" data-prev="{{ prev.get(s.id, '') }}"><td class="muted">{{ loop.index }}</td>
+    <td><b>{{ s.full_name }}</b><small class="muted"> {{ s.admission_no }}</small>{% if s.id in leaves %} <span class="badge {{ 'g' if leaves[s.id] == 'Approved' else 'a' }}">Leave: {{ leaves[s.id] }}</span>{% endif %}</td>
+    <td><div class="seg">{% for code, label in codes %}<label class="sg{{ code }}"><input type="radio" name="s{{ s.id }}" value="{{ code }}"{{ ' checked' if cur == code }}{{ '' if writable else ' disabled' }}><span>{{ label }}</span></label>{% endfor %}</div></td>
+    <td><input name="r{{ s.id }}" maxlength="120" value="{{ marks[s.id].remark if s.id in marks else '' }}" placeholder="Optional"{{ '' if writable else ' disabled' }}></td></tr>
+  {% endfor %}</tbody></table></div>
+</div>
+{% if writable %}<div class="stick"><button class="btn btn-p">{{ icon('check') }} Save attendance</button></div>
+{% else %}<p class="muted">You can view this class, but only its teachers can mark it.</p>{% endif %}
+</form>{% endif %}
+{% endblock %}

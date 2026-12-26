@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Complaints and feedback{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('flag') }} Complaints and feedback</h1></div>
+<form class="card narrow" method="post">{{ csrf_input() }}<p class="muted">This goes to the head teacher only. You will see the answer on this page.</p>
+<div class="grid2"><label class="fld"><span>About which child (optional)</span><select name="sid"><option value="">-</option>{% for k in ks %}<option value="{{ k.id }}">{{ k.full_name }}</option>{% endfor %}</select></label>
+<label class="fld"><span>Topic</span><select name="kind">{% for t in ['Student','Teacher','Facilities','Fees','Other'] %}<option>{{ t }}</option>{% endfor %}</select></label></div>
+<label class="fld"><span>Short title</span><input name="title" maxlength="150" required></label>
+<label class="fld"><span>What happened?</span><textarea name="description" rows="4" maxlength="2000" required></textarea></label><button class="btn btn-p">Send</button></form>
+<div class="card flush"><div class="tbar"><b>Your complaints</b></div><div class="twrap"><table class="tbl"><thead><tr><th>Date</th><th>Title</th><th>Status</th><th>Answer from the school</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.date|d }}</td><td><b>{{ r.title }}</b><p class="muted">{{ r.description }}</p></td><td><span class="badge {{ badge_class(r.status) }}">{{ r.status }}</span></td><td>{{ r.resolution or '' }}</td></tr>
+{% else %}<tr><td colspan="4"><div class="empty">You have not sent any complaint.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

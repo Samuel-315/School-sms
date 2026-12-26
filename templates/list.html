@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}{{ m.title }}{% endblock %}
+{% block body %}
+{% set here = request.full_path.rstrip('?') %}
+<div class="phead"><div><h1>{{ icon(m.icon) }} {{ m.title }}</h1><p>{{ total }} {{ 'record' if total == 1 else 'records' }}{% if tab %} in this view{% endif %}</p></div>
+  <div class="pact">{% if add_ok %}<a class="btn btn-p" data-modal href="{{ url_for('mod_new', key=key, next=here, **keep) }}">{{ icon('plus') }} Add {{ m.singular }}</a>{% endif %}</div></div>
+{% if key in ('stock_txn','asset_maintenance','exam_schedule') %}<p class="muted back"><a href="{{ url_for('mod_list', key={'stock_txn':'stock_items','asset_maintenance':'assets','exam_schedule':'exams'}[key]) }}">{{ icon('left') }} Back</a></p>{% endif %}
+{% if tabs %}<div class="tabs">{% for val, label, n in tabs %}
+  <a class="tab t{{ loop.index0 % 4 }}{{ ' on' if tab == val }}" href="{{ url_for('mod_list', key=key, tab=val, q=qs, **keep) }}"{% if tab == val %} aria-current="page"{% endif %}>{{ label }} <b>{{ n }}</b></a>{% endfor %}</div>{% endif %}
+<form class="filters card" method="get" action="{{ url_for('mod_list', key=key) }}">
+  {% for k, v in keep.items() %}{% if k not in filters|map(attribute='name')|list %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+  {% if tab %}<input type="hidden" name="tab" value="{{ tab }}">{% endif %}
+  <label class="fld grow"><span>Search</span><input name="q" value="{{ qs }}" placeholder="Search {{ m.title|lower }}…"></label>
+  {% for f in filters %}<label class="fld"><span>{{ f.label }}</span><select name="{{ f.name }}"><option value="">All</option>
+    {% for v, l in f.opts %}<option value="{{ v }}"{{ ' selected' if f.value|string == v|string }}>{{ l }}</option>{% endfor %}</select></label>{% endfor %}
+  <div class="fbtn"><button class="btn btn-d btn-sm">{{ icon('search') }} Search</button>
+  <a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key=key) }}">Clear</a></div>
+</form>
+<div class="card flush">
+<div class="tbar"><form method="get" class="per"><span>Show</span>
+  {% for k, v in request.args.items() if k not in ('per','page') %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <select name="per" data-autosubmit>{% for n in (10, 25, 50, 100) %}<option{{ ' selected' if n == per }}>{{ n }}</option>{% endfor %}</select><span>entries</span></form>
+  <div class="exp">
+    <a class="btn btn-q btn-sm" href="{{ url_for('mod_list', key=key, pdf=1, q=qs, tab=tab, **keep) }}">{{ icon('download') }} PDF</a>
+    <a class="btn btn-q btn-sm" title="Spreadsheet file you can open in Excel" href="{{ url_for('mod_list', key=key, csv=1, q=qs, tab=tab, **keep) }}">{{ icon('download') }} Excel</a>
+    <button class="btn btn-q btn-sm" type="button" data-print>{{ icon('printer') }} Print</button></div></div>
+{% set mf = [] %}{% for h in heads %}{% set hl = h|lower %}{% set _ = mf.append(1 if (hl in ['fee','fees','total','net','gross','due','paid','balance','amount','price','cost','salary'] or 'amount' in hl or 'balance' in hl or 'outstanding' in hl or 'arrears' in hl or 'salary' in hl) else 0) %}{% endfor %}
+<div class="twrap"><table class="tbl stack nw"><thead><tr><th>#</th>{% for h in heads %}<th{% if mf[loop.index0] %} class="num"{% endif %}>{{ h }}</th>{% endfor %}<th class="ra">Actions</th></tr></thead><tbody>
+{% for r in rows %}{% set links = row_links(key, r) %}<tr>
+  <td class="muted" data-label="#">{{ (page - 1) * per + loop.index }}</td>
+  {% for c in r.cells %}<td data-label="{{ heads[loop.index0] }}"{% set cl = ('num' if mf[loop.index0] else '') ~ (' long' if (not c.badge and c.t|string|length > 40) else '') %}{% if cl.strip() %} class="{{ cl.strip() }}"{% endif %}>{% if c.badge %}<span class="badge {{ c.badge }}">{{ c.t }}</span>{% elif c.href %}<a href="{{ c.href }}" target="_blank" rel="noopener">{{ c.t }}</a>{% elif loop.first and first_link %}<a class="strong" href="{{ url_for('student_profile', sid=r.id) }}">{{ c.t }}</a>{% else %}{{ c.t }}{% endif %}</td>{% endfor %}
+  <td class="ra" data-label=""><div class="acts">
+    {% if first_link %}<a class="ib" title="Profile" href="{{ url_for('student_profile', sid=r.id) }}">{{ icon('eye') }}</a>{% endif %}
+    {% for label, act, ic in m.get('actions', []) %}
+      {% set st = r.raw['status'] if 'status' in r.raw.keys() else '' %}
+      {% if (key, act) in links %}<a class="ib" title="{{ label }}" href="{{ links[(key, act)] }}">{{ icon(ic) }}</a>
+      {% elif r.w and w and not ((act == 'enrol' and st == 'Enrolled') or (act == 'verify' and st == 'Verified') or (act == 'reject' and st == 'Rejected') or (act == 'approve' and st in ('Approved', 'Taught'))) %}
+      <form method="post" action="{{ url_for('mod_action', key=key, rid=r.id, action=act) }}">{{ csrf_input() }}<input type="hidden" name="next" value="{{ here }}"><button class="ib" title="{{ label }}">{{ icon(ic) }}</button></form>{% endif %}
+    {% endfor %}
+    {% if r.w and w and not m.get('no_edit') %}<a class="ib" title="Edit" data-modal href="{{ url_for('mod_edit', key=key, rid=r.id, next=here) }}">{{ icon('edit') }}</a>{% endif %}
+    {% if r.wd and w and not m.get('no_delete_ui') %}<form method="post" action="{{ url_for('mod_delete', key=key, rid=r.id) }}" data-confirm="Delete this {{ m.singular }}? This cannot be undone.">{{ csrf_input() }}<input type="hidden" name="next" value="{{ here }}"><button class="ib red" title="Delete">{{ icon('trash') }}</button></form>{% endif %}
+  </div></td></tr>
+{% else %}<tr><td colspan="{{ heads|length + 2 }}"><div class="empty">{% if qs or tab or keep %}<h3>No {{ m.title|lower }} match</h3><p>Try a different search or filter.</p><a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key=key) }}">Clear filters</a>
+  {% else %}<h3>No {{ m.title|lower }} yet</h3>{% if add_ok %}<p>Add the first {{ m.singular }} to get started.</p><a class="btn btn-p" data-modal href="{{ url_for('mod_new', key=key, next=here) }}">{{ icon('plus') }} Add the first {{ m.singular }}</a>{% else %}<p>Nothing has been added here yet.</p>{% endif %}{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if pages > 1 %}<div class="pager">
+  {% set qa = request.args.to_dict() %}
+  <a class="pg{{ ' off' if page == 1 }}" href="{{ url_for('mod_list', key=key, **dict(qa, page=page - 1)) }}">{{ icon('left') }}</a>
+  {% for p in range(1, pages + 1) if p == 1 or p == pages or (p - page)|abs <= 2 %}<a class="pg{{ ' on' if p == page }}" href="{{ url_for('mod_list', key=key, **dict(qa, page=p)) }}">{{ p }}</a>{% endfor %}
+  <a class="pg{{ ' off' if page == pages }}" href="{{ url_for('mod_list', key=key, **dict(qa, page=page + 1)) }}">{{ icon('right') }}</a></div>{% endif %}
+</div>
+{% endblock %}

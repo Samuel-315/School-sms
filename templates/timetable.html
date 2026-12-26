@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Timetable{% endblock %}
+{% block body %}
+{% set here = request.full_path.rstrip('?') %}
+<div class="phead"><h1>{{ icon('clock') }} Timetable</h1><div class="pact"><button class="btn btn-o btn-sm" data-print>{{ icon('printer') }} Print</button>
+  {% if pw %}<a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key='periods') }}">{{ icon('settings') }} Edit periods and times</a>{% endif %}
+  {% if w %}<a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key='substitutes') }}">{{ icon('repeat') }} Substitutes</a>{% endif %}</div></div>
+<form class="filters card" method="get">
+  <label class="fld"><span>Class</span><select name="class_id" data-autosubmit><option value="">—</option>{% for c in classes %}<option value="{{ c.id }}"{{ ' selected' if c.id == cid }}>{{ c.label }}</option>{% endfor %}</select></label>
+  <label class="fld"><span>or Teacher</span><select name="teacher_id" data-autosubmit><option value="">—</option>{% for t in teachers %}<option value="{{ t.id }}"{{ ' selected' if t.id == tid }}>{{ t.full_name }}</option>{% endfor %}</select></label>
+</form>
+{% if not periods %}<div class="card empty">No periods are set up yet.{% if pw %} <a href="{{ url_for('mod_list', key='periods') }}">Add the school periods</a>.{% endif %}</div>{% else %}
+<div class="card flush"><div class="twrap"><table class="tt"><thead><tr><th>Time</th>{% for d in days %}<th>{{ d }}</th>{% endfor %}</tr></thead><tbody>
+{% for p in periods %}
+{% if p.kind == 'Break' %}<tr class="brk"><th><b>{{ p.label }}</b><small>{{ p.start_time }} - {{ p.end_time }}</small></th><td colspan="{{ days|length }}">{{ p.label }}</td></tr>
+{% else %}<tr><th><b>{{ p.label }}</b><small>{{ p.start_time }} - {{ p.end_time }}</small></th>
+  {% for d in days %}{% set c = grid.get((d, p.number)) %}<td class="{{ 'filled' if c }}">
+   {% if c %}{% if w and cid %}<a data-modal href="{{ url_for('mod_edit', key='timetable', rid=c.id, next=here) }}">{% endif %}<b>{{ c.subject }}</b><small>{{ c.cls if tid else (c.teacher or 'No teacher') }}{% if c.room %} · {{ c.room }}{% endif %}</small>{% if w and cid %}</a>{% endif %}
+   {% elif w and cid %}<a class="add" data-modal href="{{ url_for('mod_new', key='timetable', class_id=cid, day=d, period=p.number, next=here) }}">{{ icon('plus') }}</a>{% endif %}</td>{% endfor %}</tr>{% endif %}
+{% endfor %}
+</tbody></table></div></div>
+{% if not cid and not tid %}<p class="muted">Choose a class or a teacher.</p>{% endif %}{% endif %}
+{% endblock %}

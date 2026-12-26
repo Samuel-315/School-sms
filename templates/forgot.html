@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block bodyclass %}plain{% endblock %}
+{% block title %}Forgot password{% endblock %}
+{% block shell %}
+<div class="auth"><div class="auth-art"><span class="logo big">{{ icon('key') }}</span><h1>Lost your password?</h1><p>Parents and students can ask the school office for a new one.</p></div>
+<form class="auth-card" method="post">{{ csrf_input() }}<h2>Ask for a new password</h2>
+{% if done %}<div class="flash">{{ icon('check') }}<span>If the username and phone number match our records, the office has been told. They will send you a new password. This can take a school day.</span></div>{% endif %}
+{% if schools|length > 1 %}<label class="fld"><span>School</span><select name="school" required>{% for sc in schools %}<option value="{{ sc.code }}">{{ sc.name }}</option>{% endfor %}</select></label>{% endif %}
+<label class="fld"><span>Your username</span><input name="username" required></label>
+<label class="fld"><span>The phone number the school has for you</span><input name="phone" type="tel" required></label>
+<button class="btn btn-p btn-block">Send request</button><p class="muted center"><a href="{{ url_for('login') }}">Back to sign in</a></p></form></div>
+{% endblock %}

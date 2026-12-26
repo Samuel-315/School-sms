@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block bodyclass %}plain{% endblock %}
+{% block title %}Application status{% endblock %}
+{% block shell %}
+<div class="auth"><div class="auth-art"><span class="logo big">{{ icon('cap') }}</span><h1>{{ S.school_name }}</h1><p>Check how your application is going.</p></div>
+<form class="auth-card" method="post">{{ csrf_input() }}<h2>Application status</h2>
+{% if err %}<div class="flash bad">{{ icon('alert') }}<span>{{ err }}</span></div>{% endif %}
+{% if found %}<div class="flash">{{ icon('info') }}<span><b>{{ found.applicant_name }}</b> · {{ found.cls }}<br>Status: <b>{{ found.status }}</b></span></div>{% endif %}
+<label class="fld"><span>Reference (APP-XXXXXX)</span><input name="ref" required></label>
+<label class="fld"><span>Phone number you gave</span><input name="phone" type="tel" required></label>
+<button class="btn btn-p btn-block">Check</button><p class="muted"><a href="{{ url_for('apply', code=code) }}">Back to the form</a></p></form></div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Dashboard{% endblock %}
+{% block body %}
+<div class="phead hero"><div><h1>{{ icon('home') }} Welcome, {{ user.full_name.split()[0] }}</h1><p class="muted">{{ today|pretty_date }} · {{ S.term }}</p></div></div>
+<div class="qa">
+  <a class="qi" href="{{ url_for('attendance') }}"><span class="q q4">{{ icon('check-square') }}</span>Mark attendance</a>
+  <a class="qi" data-modal href="{{ url_for('mod_new', key='lesson_plans', next=url_for('dashboard')) }}"><span class="q q1">{{ icon('file-text') }}</span>New lesson plan</a>
+  <a class="qi" data-modal href="{{ url_for('mod_new', key='logbook', next=url_for('dashboard')) }}"><span class="q q2">{{ icon('notebook') }}</span>Log a lesson</a>
+  <a class="qi" data-modal href="{{ url_for('mod_new', key='discipline', next=url_for('dashboard')) }}"><span class="q q6">{{ icon('alert') }}</span>Report incident</a>
+  <a class="qi" href="{{ url_for('results') }}"><span class="q q5">{{ icon('edit') }}</span>Enter marks</a>
+  <a class="qi" href="{{ url_for('timetable', teacher_id=user.id) }}"><span class="q q3">{{ icon('clock') }}</span>My timetable</a>
+</div>
+{% if unmarked %}<div class="flash">{{ icon('alert') }}<span>Attendance not yet marked today for {% for c in unmarked %}<a href="{{ url_for('attendance', class_id=c.id) }}"><b>{{ c.name }} {{ c.section }}</b></a>{{ ', ' if not loop.last }}{% endfor %}.</span></div>{% endif %}
+<div class="cols c21">
+  <div class="card"><div class="card-h"><h2>My lessons today</h2></div>
+    {% for l in lessons %}<div class="li row"><span class="badge b">P{{ l.period }}</span><div><b>{{ l.subject }}</b><small>{{ l.cls }}{% if periods.get(l.period) %} · {{ periods[l.period].start_time }}-{{ periods[l.period].end_time }}{% endif %}</small></div></div>{% else %}<p class="muted">No lessons on your timetable today.</p>{% endfor %}</div>
+  <div class="card"><div class="card-h"><h2>My classes</h2></div>
+    {% for c in mine %}<a class="li row" href="{{ url_for('mod_list', key='students', class_id=c.id) }}"><span class="badge g">{{ c.n }}</span><div><b>{{ c.name }} {{ c.section }}</b><small>Class teacher</small></div></a>{% else %}<p class="muted">You are not a class teacher yet.</p>{% endfor %}</div>
+</div>
+<div class="cols c3">
+  <div class="card"><div class="card-h"><h2>Lesson plans to finish</h2><a href="{{ url_for('mod_list', key='lesson_plans') }}">All</a></div>
+    {% for p in plans %}<div class="li"><b>{{ p.topic }}</b><small>{{ p.cls }} · {{ p.date|d }} · {{ p.status }}</small></div>{% else %}<p class="muted">All up to date.</p>{% endfor %}</div>
+  <div class="card"><div class="card-h"><h2>Upcoming exams</h2></div>
+    {% for e in exams %}<div class="li"><b>{{ e.name }}</b><small>{{ e.cls }} · {{ e.start_date|d }}</small></div>{% else %}<p class="muted">None scheduled.</p>{% endfor %}</div>
+  <div class="card"><div class="card-h"><h2>Notices</h2></div>
+    {% for n in notices %}<div class="li"><b>{{ n.title }}</b><small>{{ n.date|d }}</small></div>{% else %}<p class="muted">No notices.</p>{% endfor %}</div>
+</div>
+{% endblock %}

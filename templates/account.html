@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}My account{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('user') }} My account</h1></div>
+<form method="post" class="card narrow">{{ csrf_input() }}
+{% if err %}<div class="flash bad">{{ icon('alert') }}<span>{{ err }}</span></div>{% endif %}
+<p class="muted">Signed in as <b>{{ user.username }}</b> ({{ user.role }}).</p>
+<label class="fld"><span>Full name</span><input name="full_name" value="{{ user.full_name }}" required></label>
+<div class="grid2"><label class="fld"><span>Email</span><input type="email" name="email" value="{{ user.email }}"></label><label class="fld"><span>Mobile</span><input name="mobile" value="{{ user.mobile }}"></label></div>
+<h3 class="sech">Change password</h3><div class="grid2"><label class="fld"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password"></label>
+<label class="fld"><span>New password</span><input type="password" name="new_password" minlength="6" autocomplete="new-password"></label></div>
+<button class="btn btn-p">Save</button></form>
+{% endblock %}

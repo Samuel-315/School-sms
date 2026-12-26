@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Receipt{% endblock %}
+{% block body %}
+<div class="phead noprint"><h1>{{ icon('printer') }} Receipt</h1><div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key='payments') }}">{{ icon('left') }} Back</a><button class="btn btn-p" data-print>{{ icon('printer') }} Print receipt</button></div></div>
+<div class="receipt card"><div class="rh"><h2>{{ S.school_name }}</h2><p class="muted">{{ S.address }}{% if S.phone %} · {{ S.phone }}{% endif %}</p><h3>FEE RECEIPT</h3></div>
+<div class="rg"><div><small>Receipt no.</small><b>{{ p.receipt_no }}</b></div><div><small>Date</small><b>{{ p.date|pretty_date }}</b></div>
+<div><small>Received from</small><b>{{ p.full_name }}</b></div><div><small>Admission no. / Class</small><b>{{ p.admission_no }} · {{ p.cls }}</b></div>
+<div><small>For</small><b>{{ p.fee or 'School fees' }}</b></div><div><small>Term</small><b>{{ p.term }} {{ p.academic_year }}</b></div>
+<div><small>Method</small><b>{{ p.method }}</b></div><div><small>Balance after payment</small><b>{{ S.currency }} {{ balance|money }}</b></div></div>
+<div class="rtot"><small>Amount received</small><b>{{ S.currency }} {{ p.amount|money }}</b></div>
+{% if p.note %}<p class="muted">Note: {{ p.note }}</p>{% endif %}
+<div class="rsig"><span>Received by: {{ p.clerk or '' }}</span><span>Signature / stamp</span></div></div>
+{% endblock %}

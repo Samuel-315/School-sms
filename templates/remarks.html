@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}<a href="{{ url_for('results') }}">Results</a> / {{ e.name }} / Remarks{% endblock %}
+{% block body %}
+<div class="phead"><div><h1>{{ icon('message') }} Report card remarks</h1><p class="muted">{{ e.name }} · {{ e.cls }}</p></div><div class="pact"><a class="btn btn-o btn-sm" href="{{ url_for('exam_results', eid=e.id) }}">{{ icon('left') }} Results</a></div></div>
+<form method="post">{{ csrf_input() }}
+{% if students %}<div class="card" id="remfill" data-bank='{{ bank|tojson }}'><h2>Auto-fill remarks <small class="muted">(optional, you can still type or change any remark)</small></h2>
+<div class="grid3">
+<label class="fld"><span>Fill in</span><select id="rf-field"><option value="teacher_remark">Class teacher's remark</option><option value="head_remark">Headmaster's remark</option><option value="conduct">Conduct</option><option value="interest">Interest</option></select></label>
+<label class="fld"><span>How</span><select id="rf-mode"><option value="band">Match each pupil's performance (varied)</option><option value="same">The same remark for everyone chosen</option></select></label>
+<label class="fld" id="rf-sameBox" hidden><span>Remark to use</span><input id="rf-same" list="dl-all" placeholder="Type or pick a remark"></label>
+</div>
+<div class="inl"><label class="check"><input type="radio" name="rf-who" value="all" checked> All pupils</label><label class="check"><input type="radio" name="rf-who" value="ticked"> Only the pupils I tick below</label><label class="check"><input type="checkbox" id="rf-empty" checked> Only fill empty boxes</label></div>
+<div class="inl"><button type="button" class="btn btn-o" id="rf-go">Fill in</button><button type="button" class="btn btn-o btn-sm" id="rf-ticks">Tick all</button>{% if can_bank %}<a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key='remark_bank') }}">{{ icon('edit') }} Edit the remark bank</a>{% endif %}<span class="muted" id="rf-msg" role="status"></span></div></div>{% endif %}
+{% for s in students %}{% set r = rem.get(s.id) %}<div class="card rem" data-band="{{ bands.get(s.id, 'Any') }}"><h3><label class="check"><input type="checkbox" class="rf-pick" aria-label="Select {{ s.full_name }}"> {{ loop.index }}. {{ s.full_name }}</label>{% if avgs.get(s.id) is not none %} <span class="badge b">{{ avgs[s.id] }}% average</span>{% endif %}</h3><div class="grid3">
+<label class="fld"><span>Conduct / character</span><input name="conduct{{ s.id }}" value="{{ r.conduct if r }}" list="dl-conduct"></label>
+<label class="fld"><span>Interest</span><input name="interest{{ s.id }}" value="{{ r.interest if r }}" list="dl-interest"></label>
+<label class="fld"><span>Promoted to</span><input name="promoted_to{{ s.id }}" value="{{ r.promoted_to if r }}"></label>
+<label class="fld wide2"><span>Class teacher's remark</span><input name="teacher_remark{{ s.id }}" value="{{ r.teacher_remark if r }}" list="dl-teacher_remark"></label>
+<label class="fld"><span>Headmaster's remark</span><input name="head_remark{{ s.id }}" value="{{ r.head_remark if r }}" list="dl-head_remark"></label></div></div>
+{% else %}<div class="card empty">No active students in this class.</div>{% endfor %}
+{% set kinds = {"teacher_remark": "Class teacher's remark", "head_remark": "Headmaster's remark", "conduct": "Conduct", "interest": "Interest"} %}
+{% for k, kind in kinds.items() %}<datalist id="dl-{{ k }}">{% for band, texts in bank.get(kind, {}).items() %}{% for tx in texts %}<option value="{{ tx }}">{% endfor %}{% endfor %}</datalist>{% endfor %}
+<datalist id="dl-all">{% for kind, bs in bank.items() %}{% for band, texts in bs.items() %}{% for tx in texts %}<option value="{{ tx }}">{% endfor %}{% endfor %}{% endfor %}</datalist>
+{% if students %}<div class="stick"><button class="btn btn-p">{{ icon('check') }} Save remarks</button></div>{% endif %}</form>
+{% endblock %}

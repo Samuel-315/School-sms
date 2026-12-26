@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Calendar{% endblock %}
+{% block body %}
+{% set here = request.full_path.rstrip('?') %}
+<div class="phead"><h1>{{ icon('calendar') }} Calendar</h1><div class="pact">
+  <a class="btn btn-o btn-sm" href="{{ url_for('mod_list', key='events') }}">{{ icon('list') }} All events</a>
+  {% if w %}<a class="btn btn-p" data-modal href="{{ url_for('mod_new', key='events', next=here) }}">{{ icon('plus') }} Add event</a>{% endif %}</div></div>
+<div class="card"><div class="calh"><a class="ib" href="{{ url_for('calendar', month=prev) }}">{{ icon('left') }}</a><h2>{{ title }}</h2><a class="ib" href="{{ url_for('calendar', month=nxt) }}">{{ icon('right') }}</a></div>
+<div class="cal">{% for d in ('Mon','Tue','Wed','Thu','Fri','Sat','Sun') %}<div class="cd h">{{ d }}</div>{% endfor %}
+{% for wk in weeks %}{% for day in wk %}<div class="cd{{ ' out' if not day.in_month }}{{ ' today' if day.today }}"><span class="dn">{{ day.d.day }}</span>
+  {% for i in day['items'][:3] %}<span class="ev e-{{ i.kind|lower }}" title="{{ i.title }}">{{ i.title }}</span>{% endfor %}{% if day['items']|length > 3 %}<small class="muted">+{{ day['items']|length - 3 }} more</small>{% endif %}</div>{% endfor %}{% endfor %}</div></div>
+<div class="card"><div class="card-h"><h2>Upcoming</h2></div>{% for e in upcoming %}<div class="li row"><span class="badge b">{{ e.kind }}</span><div><b>{{ e.title }}</b><small>{{ e.start_date|d }}{% if e.end_date and e.end_date != e.start_date %} to {{ e.end_date|d }}{% endif %}</small></div></div>{% else %}<p class="muted">No upcoming events.</p>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Contact changes{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('user') }} Contact detail changes</h1></div>
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Pupil</th><th>Phone</th><th>Email</th><th>Address</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.full_name }}</b></td><td>{{ r.parent_phone }}{% if r.new_parent_phone %} → <b>{{ r.new_parent_phone }}</b>{% endif %}</td><td>{{ r.parent_email }}{% if r.new_parent_email %} → <b>{{ r.new_parent_email }}</b>{% endif %}</td>
+<td>{{ r.address }}{% if r.new_address %} → <b>{{ r.new_address }}</b>{% endif %}</td><td><span class="badge {{ badge_class(r.status) }}">{{ r.status }}</span></td>
+<td class="ra">{% if r.status == 'Pending' %}<form method="post" class="inl">{{ csrf_input() }}<input type="hidden" name="id" value="{{ r.id }}"><button class="btn btn-p btn-sm" name="act" value="approve">Approve</button><button class="btn btn-o btn-sm" name="act" value="decline">Decline</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6"><div class="empty">No change requests.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}My school{% endblock %}
+{% block body %}
+<div class="phead hero"><div><h1>{{ icon('home') }} Welcome, {{ user.full_name.split()[0] }}</h1><p class="muted">{{ S.school_name }} · {{ S.academic_year }}, {{ S.term }}{% if S.term_end %} · Vacation: <b>{{ S.term_end|d }}</b>{% endif %}{% if S.next_term %} · School resumes: <b>{{ S.next_term|d }}</b>{% endif %}</p></div></div>
+{% for c in cards %}<div class="card kid"><a class="kidh" href="{{ url_for('student_profile', sid=c.st.id) }}"><span class="av lg">{{ c.st.full_name[:1] }}</span><div><b>{{ c.st.full_name }}</b><small>{{ c.st.cls }} · {{ c.st.admission_no }}</small></div></a>
+  <div class="acc"><div><small>Attendance (60 days)</small><b>{{ '%s%%'|format(c.att) if c.att is not none else '—' }}</b></div>
+    {% if c.balance is not none %}<div><small>Fee balance</small><b class="{{ 'rd' if c.balance > 0 else 'gr' }}">{{ S.currency }} {{ c.balance|money }}</b></div>{% endif %}
+    <div><small>Latest result</small><b>{{ c.last.exam.name if c.last else '—' }}</b>{% if c.last %}<small>{{ ordinal(c.last.res.position) }} of {{ c.last.n }}</small>{% endif %}</div></div>
+  {% for a in c.alerts %}<div class="alert a-{{ a.kind }}">{{ icon('alert' if a.kind == 'warn' else 'info') }}<span>{% if a.url %}<a href="{{ a.url }}">{{ a.text }}</a>{% else %}{{ a.text }}{% endif %}</span></div>{% endfor %}
+  <div class="pact quick"><a class="btn btn-o btn-sm" href="{{ url_for('student_profile', sid=c.st.id) }}">{{ icon('award') }} Results</a>
+    <a class="btn btn-o btn-sm" href="{{ url_for('portal_timetable', sid=c.st.id) }}">{{ icon('clock') }} Timetable</a>
+    {% if user.role == 'student' %}<a class="btn btn-o btn-sm" href="{{ url_for('homework_portal', sid=c.st.id) }}">{{ icon('notebook') }} Homework</a>{% endif %}
+    {% if c.balance is not none %}<a class="btn btn-o btn-sm" href="{{ url_for('statement', sid=c.st.id) }}">{{ icon('wallet') }} Fee statement</a>{% endif %}</div></div>
+{% else %}<div class="card empty">No pupils are linked to your account yet. Please contact the school office.</div>{% endfor %}
+<div class="cols c2">
+  <div class="card"><div class="card-h"><h2>Notices</h2></div>{% for n in notices %}<div class="li"><b>{{ n.title }}</b><small>{{ n.date|d }}</small><p>{{ n.body }}</p></div>{% else %}<p class="muted">No notices.</p>{% endfor %}</div>
+  <div class="card"><div class="card-h"><h2>Coming up</h2></div>{% for e in events %}<div class="li"><b>{{ e.title }}</b><small>{{ e.start_date|d }} · {{ e.kind }}</small></div>{% else %}<p class="muted">Nothing scheduled.</p>{% endfor %}</div>
+</div>
+{% if user.role == 'student' %}<div class="card"><h2>{{ icon('book-open') }} Library and past questions</h2><p class="muted">BECE and WASSCE past papers, textbooks and notes.</p><a class="btn btn-o btn-sm" href="{{ url_for('library') }}">Open the library</a></div>{% endif %}
+{% endblock %}

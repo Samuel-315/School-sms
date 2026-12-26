@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block bodyclass %}plain{% endblock %}
+{% block title %}Platform sign in{% endblock %}
+{% block shell %}
+<div class="auth"><div class="auth-art"><span class="logo big">{{ icon('shield') }}</span><h1>All schools</h1><p>For the person who runs this installation. Create schools, suspend them or reset an admin password.</p></div>
+<form class="auth-card" method="post">{{ csrf_input() }}<h2>Platform sign in</h2>
+{% if err %}<div class="flash bad">{{ icon('alert') }}<span>{{ err }}</span></div>{% endif %}
+<label class="fld"><span>Username</span><input name="username" required autofocus></label>
+<label class="fld"><span>Password</span><input name="password" type="password" required></label>
+<button class="btn btn-p btn-block">Sign in</button></form></div>
+{% endblock %}

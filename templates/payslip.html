@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Payslip{% endblock %}
+{% block body %}
+<div class="phead noprint"><h1>{{ icon('file-text') }} Payslip</h1><div class="pact"><button class="btn btn-p" data-print>{{ icon('printer') }} Print</button></div></div>
+<div class="receipt card"><div class="rh"><h2>{{ S.school_name }}</h2><p class="muted">{{ S.address }}</p><h3>PAYSLIP · {{ p.month }}</h3></div>
+<div class="rg"><div><small>Name</small><b>{{ p.full_name }}</b></div><div><small>Role</small><b>{{ p.role|capitalize }}</b></div>
+<div><small>SSNIT no.</small><b>{{ p.ssnit_no or '-' }}</b></div><div><small>TIN</small><b>{{ p.tin or '-' }}</b></div>
+<div><small>Bank / MoMo</small><b>{{ p.bank or '-' }}</b></div><div><small>Account</small><b>{{ p.account_no or '-' }}</b></div></div>
+<table class="tbl compact"><tbody>
+<tr><td>Basic salary</td><td class="ra">{{ p.basic|money }}</td></tr><tr><td>Allowances</td><td class="ra">{{ p.allowances|money }}</td></tr>
+<tr><td><b>Gross pay</b></td><td class="ra"><b>{{ p.gross|money }}</b></td></tr>
+<tr><td>SSNIT (employee {{ S.ssnit_employee }}%)</td><td class="ra">-{{ p.ssnit_employee|money }}</td></tr>
+<tr><td>PAYE income tax (on {{ p.taxable|money }})</td><td class="ra">-{{ p.paye|money }}</td></tr>
+<tr><td>Other deductions</td><td class="ra">-{{ p.other_deductions|money }}</td></tr></tbody></table>
+<div class="rtot"><small>Net pay ({{ p.status }}{% if p.paid_on %} on {{ p.paid_on|pretty_date }}{% endif %})</small><b>{{ S.currency }} {{ p.net|money }}</b></div>
+<p class="muted">Employer SSNIT contribution ({{ S.ssnit_employer }}%): {{ S.currency }} {{ p.ssnit_employer|money }}</p>
+<div class="rsig"><span>Prepared by the school office</span><span>Signature</span></div></div>
+{% endblock %}

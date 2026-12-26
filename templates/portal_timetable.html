@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Timetable{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('clock') }} Timetable</h1><div class="pact"><button class="btn btn-o btn-sm" data-print>{{ icon('printer') }} Print</button></div></div>
+{% include "_kid.html" %}
+{% if kid %}<div class="card flush"><div class="twrap"><table class="tt"><thead><tr><th>Time</th>{% for dd in days %}<th>{{ dd }}</th>{% endfor %}</tr></thead><tbody>
+{% for p in periods %}{% if p.kind == 'Break' %}<tr class="brk"><th><b>{{ p.label }}</b><small>{{ p.start_time }} - {{ p.end_time }}</small></th><td colspan="{{ days|length }}">{{ p.label }}</td></tr>
+{% else %}<tr><th><b>{{ p.label }}</b><small>{{ p.start_time }} - {{ p.end_time }}</small></th>{% for dd in days %}{% set c = grid.get((dd, p.number)) %}<td class="{{ 'filled' if c }}">{% if c %}<b>{{ c.subject }}</b><small>{{ c.teacher or '' }}{% if c.room %} · {{ c.room }}{% endif %}</small>{% endif %}</td>{% endfor %}</tr>{% endif %}{% endfor %}
+</tbody></table></div></div>
+<div class="card flush"><div class="tbar"><b>Exam timetable</b></div><div class="twrap"><table class="tbl compact"><thead><tr><th>Date</th><th>Exam</th><th>Subject</th><th>Time</th><th>Room</th></tr></thead><tbody>
+{% for e in exams %}<tr><td>{{ e.date|d }}</td><td>{{ e.exam }}</td><td><b>{{ e.subject }}</b></td><td>{{ e.start_time }}{% if e.end_time %} - {{ e.end_time }}{% endif %}</td><td>{{ e.room }}</td></tr>
+{% else %}<tr><td colspan="5"><div class="empty">No exams scheduled.</div></td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+{% endblock %}

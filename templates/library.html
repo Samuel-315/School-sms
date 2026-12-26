@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Digital library{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('book-open') }} Digital library</h1>
+  <div class="pact">{% if manage %}<a class="btn btn-p" href="{{ url_for('mod_list', key='library') }}">{{ icon('plus') }} Manage / upload</a>{% endif %}</div></div>
+<p class="muted">Past questions, textbooks and revision notes. Open or download any item.</p>
+<form class="filters card" method="get"><label class="fld grow"><span>Search</span><input name="q" value="{{ qs }}" placeholder="Title, subject…"></label>
+  <label class="fld"><span>Type</span><select name="kind"><option value="">All</option>{% for k in kinds %}<option{{ ' selected' if sel.kind == k }}>{{ k }}</option>{% endfor %}</select></label>
+  <label class="fld"><span>Exam body</span><select name="exam_body"><option value="">All</option>{% for k in bodies %}<option{{ ' selected' if sel.exam_body == k }}>{{ k }}</option>{% endfor %}</select></label>
+  <label class="fld"><span>Subject</span><select name="subject"><option value="">All</option>{% for k in subjects %}<option{{ ' selected' if sel.subject == k }}>{{ k }}</option>{% endfor %}</select></label>
+  <div class="fbtn"><button class="btn btn-d btn-sm">{{ icon('search') }} Search</button></div></form>
+{% for body, subs in groups.items() %}<h2 class="sech">{{ body }}</h2>{% for subj, its in subs.items() %}<h3 class="libsub">{{ subj }}</h3><div class="libgrid">{% for i in its %}<div class="card lib"><span class="badge g">{{ i.kind or 'Item' }}</span><h3>{{ i.title }}</h3>
+<p class="muted">{% if i.year %}{{ i.year }}{% endif %}{% if i.cls %} · {{ i.cls }}{% endif %}</p>{% if i.description %}<p>{{ i.description }}</p>{% endif %}
+{% if i.file %}<a class="btn btn-o btn-sm" href="{{ url_for('upload', name=i.file) }}" target="_blank" rel="noopener">{{ icon('download') }} Open</a>{% else %}<small class="muted">No file attached</small>{% endif %}</div>{% endfor %}</div>{% endfor %}
+{% else %}<div class="card empty">Nothing in the library yet.{% if manage %} Use <b>Manage / upload</b> to add the first item.{% endif %}</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block bodyclass %}plain{% endblock %}
+{% block title %}Set up your school{% endblock %}
+{% block shell %}
+<div class="auth">
+  <div class="auth-art"><span class="logo big">{{ icon('cap') }}</span><h1>Welcome</h1>
+    <p>Let's set up your school. This takes one minute. You can change everything later in Settings.</p></div>
+  <form class="auth-card" method="post">{{ csrf_input() }}
+    <h2>Create the admin account</h2>
+    {% if err %}<div class="flash bad">{{ icon('alert') }}<span>{{ err }}</span></div>{% endif %}
+    <label class="fld"><span>School name</span><input name="school" required value="{{ request.form.school }}"></label>
+    <label class="fld"><span>School code</span><input name="code" value="{{ request.form.code }}" placeholder="short name, e.g. seedlight"><small class="muted">Used when signing in if more schools are added later. Leave empty to make one from the name.</small></label>
+    <label class="fld"><span>Your full name</span><input name="full_name" required value="{{ request.form.full_name }}"></label>
+    <div class="grid2"><label class="fld"><span>Username</span><input name="username" required value="{{ request.form.username }}"></label>
+    <label class="fld"><span>Password</span><input name="password" type="password" minlength="6" required></label></div>
+    <label class="check"><input type="checkbox" name="demo" value="1"> Fill with demo data so I can look around</label>
+    <button class="btn btn-p btn-block">Create school</button>
+  </form>
+</div>
+{% endblock %}

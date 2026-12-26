@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}My details{% endblock %}
+{% block body %}
+<div class="phead"><h1>{{ icon('user') }} Update contact details</h1></div>
+{% include "_kid.html" %}
+{% if kid %}<form class="card narrow" method="post">{{ csrf_input() }}<input type="hidden" name="sid" value="{{ kid.id }}">
+<p class="muted">Correct phone numbers matter: this is how the school reaches you by SMS. The office checks every change before it is saved.{% if pending %} <b>You already have {{ pending }} change{{ 's' if pending != 1 }} waiting.</b>{% endif %}</p>
+<p>Now on file: parent phone <b>{{ kid.parent_phone or '-' }}</b> · email <b>{{ kid.parent_email or '-' }}</b> · address <b>{{ kid.address or '-' }}</b></p>
+<div class="grid2"><label class="fld"><span>New parent phone</span><input name="new_parent_phone" type="tel" placeholder="0244123456"></label><label class="fld"><span>New email</span><input name="new_parent_email" type="email"></label>
+<label class="fld"><span>New home address</span><input name="new_address"></label><label class="fld"><span>Child's own phone</span><input name="new_phone" type="tel"></label></div>
+<p class="muted">Fill only what changed.</p><button class="btn btn-p">Send for approval</button></form>{% endif %}
+{% endblock %}

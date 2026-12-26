@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block crumb %}Daily accounts{% endblock %}
+{% block body %}
+{% set here = request.full_path.rstrip('?') %}
+<div class="phead"><h1>{{ icon('book-open') }} Daily Accounts</h1><div class="pact">
+  <a class="btn btn-o btn-sm" href="{{ url_for('accounts', pdf=1, **{'from': start, 'to': end}) }}">{{ icon('download') }} PDF</a>
+  <a class="btn btn-o btn-sm" title="Spreadsheet file you can open in Excel" href="{{ url_for('accounts', csv=1, **{'from': start, 'to': end}) }}">{{ icon('download') }} Excel (CSV)</a>
+  {% if w %}<a class="btn btn-p" data-modal href="{{ url_for('mod_new', key='transactions', next=here) }}">{{ icon('plus') }} Add entry</a>{% endif %}</div></div>
+<form class="filters card" method="get"><label class="fld"><span>From</span><input type="date" name="from" value="{{ start }}"></label><label class="fld"><span>To</span><input type="date" name="to" value="{{ end }}"></label><div class="fbtn"><button class="btn btn-d btn-sm">Show</button></div></form>
+<div class="kpis three"><div class="kpi"><span class="ki k2">{{ icon('download') }}</span><div><small>Income</small><b class="gr">{{ S.currency }} {{ inc|money }}</b></div></div>
+<div class="kpi"><span class="ki k6">{{ icon('upload') if false else icon('wallet') }}</span><div><small>Expenses</small><b class="rd">{{ S.currency }} {{ exp|money }}</b></div></div>
+<div class="kpi"><span class="ki k1">{{ icon('dollar') }}</span><div><small>Net</small><b>{{ S.currency }} {{ (inc - exp)|money }}</b></div></div></div>
+{% if daily|length > 1 %}<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Date</th><th class="ra">Income</th><th class="ra">Expenses</th><th class="ra">Net</th></tr></thead><tbody>
+{% for d, v in daily %}<tr><td>{{ d|d }}</td><td class="ra">{{ v[0]|money }}</td><td class="ra">{{ v[1]|money }}</td><td class="ra"><b>{{ (v[0] - v[1])|money }}</b></td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+<div class="card flush"><div class="twrap"><table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Reference</th><th class="ra">Amount</th><th></th></tr></thead><tbody>
+{% for e in entries %}<tr><td>{{ e.date|d }}</td><td><span class="badge {{ badge_class(e.kind) }}">{{ e.kind }}</span></td><td>{{ e.category }}</td><td>{{ e.description }}</td><td class="muted">{{ e.reference }}</td><td class="ra"><b>{{ e.amount|money }}</b></td>
+<td class="ra"><div class="acts">{% if e.src == 'payment' %}<a class="ib" title="Receipt" href="{{ url_for('receipt', pid=e.id) }}">{{ icon('printer') }}</a>{% elif w %}<a class="ib" data-modal title="Edit" href="{{ url_for('mod_edit', key='transactions', rid=e.id, next=here) }}">{{ icon('edit') }}</a>
+<form method="post" action="{{ url_for('mod_delete', key='transactions', rid=e.id) }}" data-confirm="Delete this entry?">{{ csrf_input() }}<input type="hidden" name="next" value="{{ here }}"><button class="ib red">{{ icon('trash') }}</button></form>{% endif %}</div></td></tr>
+{% else %}<tr><td colspan="7"><div class="empty">No entries for these dates.</div></td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
